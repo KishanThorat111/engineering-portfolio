@@ -65,5 +65,8 @@
     "prettier": "^3.4.0",
     "prettier-plugin-astro": "^0.14.0",
     "wrangler": "^4.119.0"
+  },
+  "overrides": {
+    "@astrojs/astro2tsx": "0.1.2"
   }
 }
