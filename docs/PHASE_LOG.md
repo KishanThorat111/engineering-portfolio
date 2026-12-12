@@ -4656,3 +4656,124 @@ y 53–65.
 - `npm run verify` exit 0. astro check caught a narrowing error in the style
   list, which is fixed. format:check, render-verify and verify:live all pass.
   The /about/ patches are unchanged.
+
+## C1 — Career update: the site matches the Dec 2026 CV and LinkedIn · 12 December 2026
+
+(New scheme: **C** entries are content updates driven by a change in the
+owner's career record. They restart at 1 and do not continue S or P.)
+
+**Owner direction.** The CV and LinkedIn profile were rewritten on 12 Dec 2026;
+the owner's brief (section 3) is the single source of every fact. The site
+still showed the Aug 2026 history (Vedha "Present", Avant Data "Jun 2023 – Dec
+2025", KodSpot as an experience entry, the Outlook address) and called the
+menu platform live. Content and data only: no page redesigned, `services/api`
+untouched.
+
+**What changed.**
+
+| Area | Change |
+|---|---|
+| `docs/CV_SOURCE.md` | rewritten from the brief's section 3 first, so every gate checks the new facts; the Aug 2026 CVs stay in git history |
+| identity (`config/site.ts`) | headline "Software Engineer \| Full-Stack and AI Automation" as `SITE.role`; contact@kishanthorat.com; www.linkedin.com; Belagavi (Belgaum), Karnataka, India; availability and "open to" from 3.1; languages with the CEFR note (JSON-LD strips it to language names) |
+| experience | five entries replacing two, in two groups. The schema gains `group` (professional / freelance) and `arrangement`, both required; profile.json carries both |
+| `/cv` and `cv.pdf` | `/cv` now renders the `experience` collection instead of a second copy in `config/cv.ts` (`CV_ROLES` deleted), so the web CV, the PDF, `/experience` and profile.json read one list of roles. Summary, skills, education (with the Ecctis note), certificates (2024) from section 3. PDF regenerated with `npm run cv:pdf -- --check` (deterministic, sha256 56c143ae…) |
+| `/experience` | two grouped sections; the career line, the hero's screens and plate 10's path now carry three stops — before software, freelance, professional — so the three-panel art still fits without a new layout. "Also built": Praxis, the n8n apps and the Telegram bots with their checked statuses, plus the festival app |
+| systems | new `OFFLINE` status (the menu platform's server has been off since 5 Dec 2026; it must never default to LIVE). WTMS: "since Mar 2026", hospital named in its summary, new disclosed limitation (one hospital; offline outbox built and tested, not released), and the no-test-suite limitation restated in the past tense with what changed by Oct 2026. Electrical: renamed "maintenance platform", "server switched off, as of Dec 2026", the 681 API / 236 browser test figures (Nov 2026) replace the Jul 2026 256 |
+| home, about, systems index | headline in the hero eyebrow and the home `<title>`; sub-line and hero chips restated from the summary (no count of years, no "live with billing"); about narrative rewritten around the dated roles; India's Got Talent removed; station panels count the switched-off platform |
+| machine layer | profile.json, JSON-LD, llms.txt and OG cards regenerate from the above; the confidential-work disclosure now describes two full-time roles |
+| `/live/archive/` | the preserved world's contact links, headline and island statuses brought into line (menu OFFLINE) |
+| README | canonical address https://kishanthorat.com |
+
+**Dependencies — a gate that was failing on main independently.** `audit:prod`
+(the first CI step) failed before any of this work: 12 high/critical advisories
+published since S15 against existing production dependencies (cross-spawn,
+sharp, systeminformation, undici, vite, ws, zod), all fixable within the
+declared ranges. Per §9.1 and the P4 standing rule the lockfile was discarded
+and regenerated from scratch inside `node:24-bookworm-slim` (pulled through
+mirror.gcr.io: Docker Hub's CDN returned EOF twice), `npm ci` verified there
+(737 packages) and on Windows (746). 260 version changes within existing
+ranges, among them astro 7.3.5 → 7.5.1, vite → patched 8.3, undici 8.13.1,
+zod 4.6.7, sharp 0.35.5, wrangler 4.173.1, playwright-core 1.66.0.
+
+The fresh resolution broke `astro check`: `@astrojs/astro2tsx` 0.1.6 (via
+language-server 2.17.4) moved to emnapi 2.0.0-beta.3, but npm hoists
+`@napi-rs/wasm-runtime` beside sharp's `@emnapi/runtime` 1.11.3, so the wasm
+module's exports never register ("convertToTsx is not a function") — on Linux
+as on Windows. Fixed with one root `overrides` entry pinning astro2tsx to 0.1.2,
+the version the previous lockfile verified (built against emnapi 1.11.3). Dev
+tooling only; nothing it touches ships. Proven not vacuous: an injected
+`arrangement={123}` failed `astro check` with ts(2322), reverted.
+
+**Decisions where the brief and the repository disagreed.**
+
+1. *Naming organisations.* Constitution rule 7 says "hospital never named;
+   clients never named". The brief names KLE Dr. Prabhakar Kore Hospital & MRC,
+   KLE Hotel Management, Vajra Global and Avant Data, and the owner has already
+   published them on LinkedIn. Followed the owner. **CLAUDE.md still states the
+   old rule 7**: amending the standing contract was refused by this session's
+   permission classifier, so it is left for the owner (OWNER-INPUT below).
+2. *Banned word in a canonical bullet.* "web products for UK clients" (Delisys)
+   ships as "UK customers": "clients" is on the banned identity list, and the
+   gate is not loosened for it.
+3. *Date qualifiers.* Figures in role bullets carry "(as of Nov 2026)" or "(as
+   of Oct 2026)" — the end of the role they describe — because rule 2 is
+   enforced by the schema. "Since March 2026" is written "since Mar 2026", the
+   form the schema recognises.
+4. *Earlier career.* Not on the Dec 2026 CV, so `/cv` and the PDF no longer
+   print it. `/experience` and `/about` keep it as the career-transfer story
+   (it is evidenced in the Aug 2026 CV and does not contradict section 3).
+5. *Praxis* is in the "Also built" strip, not a case study: the case-study
+   schema requires a knowledge base, sourced limitations and measured figures
+   that do not exist for it.
+6. *Dropped from the strip:* the court-bundle generator and lead-qualification
+   agents (Aug 2026 master CV only; not on the new CV).
+7. *Confidential treatment* stays on both full-time roles (no Delisys product
+   names; OPS360 described only as the CV describes it), so
+   `confidential-parity` still has real bullets to check.
+
+### Verified (local)
+
+- `npm run verify` exit 0: typecheck (0 errors), build, copy, links, html,
+  contrast, confidential parity (13 statements), machine parity (22 checks),
+  fast lane, stations, policy, release. `prettier --check` clean on tracked
+  files.
+- Every string in the brief's section 4 searched across built HTML, JSON, TXT,
+  XML and JS in `dist/`: zero matches (old address, "June/Jun 2023", "Present",
+  50+ locations, 100+ daily teams, 99.9%, years of experience, semi-final / Got
+  Talent, Scrum, Troy IT, HDFC, Founder, Sole Proprietor, MLOps, Q3 2026, "live
+  with billing").
+- profile.json, `/cv` and the regenerated `cv.pdf` (text extracted with
+  pdftotext): the same five roles, titles, organisations and dates; the phone
+  appears in the PDF only.
+- Layout, `build/qa/career-audit.mjs` (local, not shipped): `/`,
+  `/experience/`, `/about/`, `/cv/`, `/engineering/`, `/systems/` and the three
+  case studies at 320, 375, 414, 768, 1024, 1280 and 1440 = 63 loads; no
+  horizontal overflow, no text past the viewport, no clipped text, no
+  overlapping text. The overlap check was proven by injecting CSS that lifts
+  each card's organisation line onto its title: it reported every collision.
+  It caught one real defect first, by eye on its screenshots: at 375 the
+  hero's ring screen printed "2018 – Nov 2026" over three lines and spilled
+  above its painted screen; it now shows the years only.
+- Screenshots at 375 and 1280 for all nine pages, plus the print layout of
+  `/cv`, in `build/qa/career/` (local, not committed).
+- Lighthouse (mobile preset, local, Chrome via `build/verify/lh.mjs`, one run
+  per page): performance 0.99–1.0, accessibility 1, best practices 1, SEO 1 on
+  all nine indexed pages; CLS 0. `@lhci/cli` itself could not complete on
+  Windows (EPERM removing its temp profile), so the enforcing LHCI job in CI is
+  the authoritative run.
+- Weight: home 48.5 KB gz (HTML + CSS + JS), `/experience/` 21.7 KB, `/cv/`
+  16.6 KB; no external client JS on these pages.
+- On the regenerated dependency tree: `npm run verify` exit 0 again (all 13
+  gates), `audit:prod` clean with no exceptions, the control-plane suite
+  122/122 against real PostgreSQL 17 and Redis 7, `verify:live` OK, and
+  `cv:pdf --check` produced a byte-identical PDF.
+
+### Still open
+
+- OWNER-INPUT: amend CLAUDE.md rule 7 (and AGENTS.md, which mirrors it, and
+  dossier §8 if it restates it) to the decision above, e.g. "organisations are
+  named only as docs/CV_SOURCE.md names them". Until then the contract and the
+  site disagree on this one rule.
+- The home LCP measured 2.25 s under Lighthouse's simulated mobile throttling
+  in this run; no baseline was taken before the change, and this entry changed
+  text only, not the hero image.
