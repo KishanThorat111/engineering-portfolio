@@ -34,12 +34,16 @@ const STATIC_CARDS: OgCard[] = [
   {
     slug: 'systems',
     title: 'Three platforms, built and operated end to end',
-    chips: ['3 platforms', '1 in hospital production', '1 live with billing'],
+    chips: [
+      'Hospital production since Mar 2026',
+      'Payments engineering',
+      'Pre-launch, said plainly',
+    ],
   },
   {
     slug: 'experience',
     title: 'Where the work has been, and what it was',
-    chips: ['Enterprise AI automation', 'Independent product engineering'],
+    chips: ['Professional experience', 'Freelance experience'],
   },
   {
     slug: 'engineering',
@@ -51,7 +55,11 @@ const STATIC_CARDS: OgCard[] = [
     title: 'I came to software from somewhere else',
     chips: ['Electrical engineering', 'Operations', 'Teaching'],
   },
-  { slug: 'cv', title: `${SITE.name} — curriculum vitae`, chips: [SITE.availability] },
+  {
+    slug: 'cv',
+    title: `${SITE.name} — curriculum vitae`,
+    chips: [SITE.role, 'Available immediately'],
+  },
   { slug: '404', title: 'This page does not exist', chips: ['Back to the start'] },
 ];
 

@@ -1,8 +1,8 @@
 ---
 # Filename fixes the route: /systems/electrical-platform.
-title: 'Electrical inspection platform'
+title: 'Electrical maintenance platform'
 status: 'PRE_LAUNCH'
-statusDetail: 'Q3 2026'
+statusDetail: 'server switched off, as of Dec 2026'
 role: 'Sole engineer — architecture, build, security, deployment, operations'
 stack:
   - 'Node.js / Fastify'
@@ -20,8 +20,8 @@ summary: >-
 limitations:
   - limitation: >-
       Nobody uses it. There are no production users, no operating history, and nothing here has
-      survived contact with a real workload. Its most recent readiness audit returned a
-      not-ready verdict with two critical blockers still open (as of Jul 2026).
+      survived contact with a real workload; its server is switched off (as of Dec 2026). The
+      Jul 2026 readiness audit returned a not-ready verdict with two critical blockers open.
     addressedBy: >-
       That verdict is the programme working rather than failing. The blockers are what stands
       between this and a launch date, and the honest reading of every claim below is that it
@@ -53,12 +53,18 @@ limitations:
       ref: '§16 what is not monitored, §19 finding H2'
 
 metrics:
-  - value: '256'
-    caption: 'Automated tests passing at the readiness audit, gating every deploy'
-    qualifier: 'Electrical platform, as of Jul 2026'
+  - value: '681'
+    caption: 'API tests passing at the platform’s audit'
+    qualifier: 'Electrical platform, as of Nov 2026'
     source:
-      document: 'KB:ELES'
-      ref: '§17 Testing — 256 passing, 0 failures, post-WP17'
+      document: 'CV'
+      ref: 'Systems and projects — electrical maintenance platform, Nov 2026 audit'
+  - value: '236'
+    caption: 'Browser tests passing at the same audit'
+    qualifier: 'Electrical platform, as of Nov 2026'
+    source:
+      document: 'CV'
+      ref: 'Systems and projects — electrical maintenance platform, Nov 2026 audit'
   - value: '21'
     caption: 'Tenant-isolation regression files, one per tenant-owned resource area'
     qualifier: 'Electrical platform, as of Jul 2026'

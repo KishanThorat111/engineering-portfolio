@@ -1,7 +1,8 @@
 ---
 # Filename fixes the route: /systems/menu-platform.
 title: 'Digital menu platform'
-status: 'LIVE'
+status: 'OFFLINE'
+statusDetail: 'server switched off since 5 Dec 2026'
 role: 'Sole engineer — architecture, build, security, deployment, operations'
 stack:
   - 'Node.js / Fastify'
@@ -10,13 +11,24 @@ stack:
   - 'Cloudflare R2'
   - 'Docker Compose / Caddy'
   - 'Astro'
-problem: 'Real money moves through code I wrote, so a double-fired payment has to be a non-event.'
+problem: 'Real money moved through code I wrote, so a double-fired payment had to be a non-event.'
 summary: >-
-  A live multi-tenant platform where restaurants publish a menu customers reach by scanning a
-  QR code, backed by subscription billing I built and carry: a trial funnel, plan changes,
-  renewals, and an activation path that stays correct when the confirmation arrives twice.
+  A multi-tenant platform where restaurants publish a menu customers reach by scanning a QR
+  code, backed by subscription billing I built: Razorpay subscriptions and UPI payment links, a
+  trial funnel, plan changes, renewals, and an activation path that stays correct when the
+  confirmation arrives twice. Built and deployed between Feb and Jul 2026; its application
+  server has been switched off since 5 Dec 2026.
 
 limitations:
+  - limitation: >-
+      It is not running. The application server has been switched off since 5 Dec 2026, so
+      nothing on this page can be checked against a live system.
+    addressedBy: >-
+      Said in the status line and here rather than left to be discovered: everything below
+      describes the system as it was built and deployed, not a service anyone can use today.
+    source:
+      document: 'CV'
+      ref: 'Systems and projects — Menu Scanner status, checked 12 Dec 2026'
   - limitation: >-
       Soft-deleting a tenant anonymises its personal data and sets a purge date thirty days
       out — and then nothing enforces it. No scheduled job reads that date. The purge only
@@ -62,7 +74,7 @@ metrics:
       ref: '§9.2 — effectivePlan() grants STANDARD-level access during TRIAL'
 
 takeaways:
-  - 'Payments engineering where the money is real and the failure modes are mine'
+  - 'Payments engineering where the money was real and the failure modes were mine'
   - 'Privacy chosen by design, not bolted on after a policy review'
   - 'Monolith discipline: one process, one database, boundaries by structure'
 

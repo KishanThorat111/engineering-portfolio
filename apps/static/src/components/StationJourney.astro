@@ -88,6 +88,8 @@ const TONE: Record<string, Register | undefined> = {
   IN_PRODUCTION_HOSPITAL: 'signal',
   LIVE: 'signal',
   PRE_LAUNCH: 'pending',
+  /* Stopped is not a state the register paints; it reads in neutral material. */
+  OFFLINE: undefined,
   CONFIDENTIAL: undefined,
 };
 
@@ -120,6 +122,7 @@ const live = systems.filter(
   (s) => s.data.status === 'IN_PRODUCTION_HOSPITAL' || s.data.status === 'LIVE',
 ).length;
 const prelaunch = systems.filter((s) => s.data.status === 'PRE_LAUNCH').length;
+const offline = systems.filter((s) => s.data.status === 'OFFLINE').length;
 
 /** The flagship, for station 03's dissection. Falls back to the first entry. */
 const flagship = systems.find((s) => s.id === 'hospital-operations') ?? systems[0];
@@ -140,6 +143,7 @@ const ESTATE_MIX: Slice[] = (
   [
     { label: 'In production', value: live, tone: 'signal' },
     { label: 'Pre-launch', value: prelaunch, tone: 'pending' },
+    { label: 'Switched off', value: offline, tone: 'structure' },
   ] satisfies Slice[]
 ).filter((sl) => sl.value > 0);
 
@@ -818,7 +822,7 @@ const PINS_END: Pin[] = [
       region is published, so there is no map.
     */
   }
-  <Panel x={72} y={79} w={25} title="Estate" note="as of Sep 2026">
+  <Panel x={72} y={79} w={25} title="Estate" note="as of Dec 2026">
     <div class="ring">
       <Donut slices={ESTATE_MIX} caption="platforms" size={104} />
       <Legend rows={ESTATE_MIX} />
@@ -1528,7 +1532,7 @@ const PINS_END: Pin[] = [
     </a>
     <p class="available">
       <span class="available__dot" aria-hidden="true"></span>
-      Available for engineering · systems · AI
+      Available immediately · full-stack · AI automation
     </p>
     <ul class="build__links">
       <li><a href={SITE.github}>GitHub</a></li>
@@ -1578,7 +1582,7 @@ const PINS_END: Pin[] = [
         { label: 'Email', value: SITE.email, mono: true },
         { label: 'Response', value: 'Usually same day' },
         { label: 'Based in', value: 'Belagavi, India' },
-        { label: 'Availability', value: 'Open to relocation — UK', tone: 'signal' },
+        { label: 'Availability', value: 'Remote, or UK · UAE · US', tone: 'signal' },
       ]}
     />
   </Panel>

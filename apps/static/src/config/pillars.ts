@@ -51,6 +51,6 @@ export const PILLARS: readonly Pillar[] = [
     title: 'Engineering judgment, shown honestly',
     line: 'Decision records, an enforced charter, disclosed limitations, and lessons that changed the next system.',
     evidence:
-      'The flagship case study on this site opens its limitations section by stating that the platform has no automated test suite at all. That is the most useful sentence here, and it is the one most portfolios would delete.',
+      'The flagship case study on this site opens its limitations section by stating that the platform went into production with no automated test suite at all. That is the most useful sentence here, and it is the one most portfolios would delete.',
   },
 ] as const;

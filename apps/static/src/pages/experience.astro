@@ -35,12 +35,12 @@ import ExperienceCard from '../components/ExperienceCard.astro';
 import PlateImage from '../components/PlateImage.astro';
 import Button from '../components/Button.astro';
 import { SITE } from '../config/site';
-import { CV_EARLIER_CAREER } from '../config/cv';
+import { CV_EARLIER_CAREER, CV_GROUPS } from '../config/cv';
 import { MORE_SYSTEMS } from '../config/more-systems';
 
 const roles = (await getCollection('experience')).sort((a, b) => a.data.order - b.data.order);
 const description =
-  'Enterprise AI workflow automation for a UK client, freelance full-stack delivery, and the earlier career that shaped how I operate systems.';
+  'Full-time software engineering since Jan 2023, freelance full-stack and AI automation work alongside it, and the earlier career that shaped how I operate systems.';
 
 const earlier = CV_EARLIER_CAREER.match(
   /\((\d{4})[–-](\d{4})\): operations supervision \(([^)]+)\) and teaching \(([^)]+)\)/,
@@ -53,7 +53,27 @@ if (!earlier) {
 }
 const [, earlyFrom, earlyTo, earlyOps, earlyTeach] = earlier;
 
-/** The career in order, oldest first: where it started, then each role. */
+/** "Nov 2022" → a month count, so spans compare; "Present" sorts last. */
+const MONTHS = 'JanFebMarAprMayJunJulAugSepOctNovDec';
+const month = (date: string) =>
+  date === 'Present' ? Infinity : Number(date.slice(4)) * 12 + MONTHS.indexOf(date.slice(0, 3)) / 3;
+
+/**
+ * The CV's two groups (Dec 2026), each with the span its roles cover. Roles
+ * inside a group keep the collection's order, newest first.
+ */
+const groups = CV_GROUPS.map((group) => {
+  const entries = roles.filter((role) => role.data.group === group.id);
+  const starts = entries.map((role) => role.data.from).sort((a, b) => month(a) - month(b));
+  const ends = entries.map((role) => role.data.to).sort((a, b) => month(a) - month(b));
+  return { ...group, entries, from: starts[0]!, to: ends[ends.length - 1]! };
+});
+
+/**
+ * The career in order, oldest first: where it started, then the two groups
+ * by the date each began. Three stops, so the rail, the hero's three deck
+ * panels and plate 10's three path points each carry one.
+ */
 const journey = [
   {
     when: `${earlyFrom} – ${earlyTo}`,
@@ -62,13 +82,18 @@ const journey = [
     href: '#before',
     now: false,
   },
-  ...[...roles].reverse().map((role) => ({
-    when: `${role.data.from} – ${role.data.to}`,
-    what: role.data.role,
-    where: role.data.organisation,
-    href: `#role-${role.id}`,
-    now: role.data.to === 'Present',
-  })),
+  ...[...groups]
+    .sort((a, b) => month(a.from) - month(b.from))
+    .map((group) => ({
+      when: `${group.from} – ${group.to}`,
+      what: group.title,
+      where: [...group.entries]
+        .reverse()
+        .map((role) => role.data.organisation)
+        .join(' · '),
+      href: `#${group.id}`,
+      now: group.to === 'Present',
+    })),
 ];
 
 /*
@@ -94,7 +119,7 @@ const heroScreens = [
     h: 11.4,
     kicker: `${journey.length} stages`,
     title: `${first} – ${last}`,
-    short: `${first}\n– ${last === 'Present' ? 'now' : last}`,
+    short: `${first}\n– ${last === 'Present' ? 'now' : last.slice(-4)}`,
   },
   ...journey.map((stage, i) => ({
     ...DECK[i]!,
@@ -160,43 +185,51 @@ const pathTags = journey.map((stage, i) => {
     </div>
   </nav>
 
-  <section class="band" aria-label="Roles">
-    <div class="container-wide">
-      <ol class="roles">
-        {
-          roles.map((role) => (
-            <li class="role" id={`role-${role.id}`} data-reveal>
-              <div class="role-when">
-                <span class="node" aria-hidden="true" />
-                <p class="when">
-                  <span class="when-from">{role.data.from}</span>
-                  <span class="when-to">– {role.data.to}</span>
-                </p>
-                {role.data.to === 'Present' && <p class="current">Current role</p>}
-              </div>
-              <ExperienceCard
-                role={role.data.role}
-                organisation={role.data.organisation}
-                from={role.data.from}
-                to={role.data.to}
-                bullets={role.data.bullets}
-                confidential={role.data.confidential}
-                note={role.data.note}
-                level="h2"
-                timeline
-              />
-            </li>
-          ))
-        }
-      </ol>
-    </div>
-  </section>
+  {
+    groups.map((group, index) => (
+      <section class="band" id={group.id}>
+        <div class="container-wide">
+          <SectionHeader
+            index={String(index + 1).padStart(2, '0')}
+            kicker={`${group.from} – ${group.to}`}
+            title={group.title}
+          />
+          <ol class="roles">
+            {group.entries.map((role) => (
+              <li class="role" id={`role-${role.id}`} data-reveal>
+                <div class="role-when">
+                  <span class="node" aria-hidden="true" />
+                  <p class="when">
+                    <span class="when-from">{role.data.from}</span>
+                    <span class="when-to">– {role.data.to}</span>
+                  </p>
+                  {role.data.to === 'Present' && <p class="current">Current role</p>}
+                </div>
+                <ExperienceCard
+                  role={role.data.role}
+                  organisation={role.data.organisation}
+                  arrangement={role.data.arrangement}
+                  from={role.data.from}
+                  to={role.data.to}
+                  bullets={role.data.bullets}
+                  confidential={role.data.confidential}
+                  note={role.data.note}
+                  level="h3"
+                  timeline
+                />
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+    ))
+  }
 
   <section class="band" id="before">
     <div class="container-wide transfer">
       <div class="transfer-text">
         <SectionHeader
-          index="01"
+          index="03"
           kicker="Before software"
           title="What transferred"
           emphasis="transferred"
@@ -246,14 +279,15 @@ const pathTags = journey.map((stage, i) => {
   <section class="band">
     <div class="container-wide">
       <SectionHeader
-        index="02"
+        index="04"
         kicker="Also built"
         title="Smaller things, still shipped"
         emphasis="still shipped"
       />
       <p class="strip-note">
-        No case studies behind these — they are real work at a smaller scale, and saying so is more
-        useful than presenting three platforms and three side projects as one list.
+        No case studies behind these — each is real work with its own status, stated as checked on
+        12 Dec 2026, and listing them apart is more honest than ranking them beside the three case
+        studies.
       </p>
       <ul class="strip">
         {
@@ -265,6 +299,7 @@ const pathTags = journey.map((stage, i) => {
                 </span>
                 <h3>{system.title}</h3>
                 {system.community && <p class="community">Community project</p>}
+                {system.status && <p class="strip-status">{system.status}</p>}
                 <p class="strip-summary">{system.summary}</p>
                 <ul class="strip-stack">
                   {system.stack.map((tag) => (
@@ -803,12 +838,17 @@ const pathTags = journey.map((stage, i) => {
     font-size: var(--text-md);
   }
 
-  .community {
+  .community,
+  .strip-status {
     font-family: var(--font-mono);
     font-size: var(--text-xs);
     text-transform: uppercase;
     letter-spacing: 0.1em;
     color: var(--accent-warm);
+  }
+
+  .strip-status {
+    color: var(--text-muted);
   }
 
   .strip-summary {

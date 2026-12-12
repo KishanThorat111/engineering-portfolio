@@ -76,7 +76,7 @@ const stationCounts = {
   evidence: chips.length,
 };
 
-const title = `${SITE.name} — ${SITE.claim}`;
+const title = `${SITE.name} — ${SITE.role}`;
 
 /** Blueprint §6: stagger entrances by no more than 60ms. */
 const stagger = (index: number) => `--reveal-delay: ${Math.min(index * 60, 240)}ms`;

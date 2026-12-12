@@ -14,6 +14,8 @@ import StatusBadge from './StatusBadge.astro';
 interface Props {
   role: string;
   organisation: string;
+  /** Where and on what terms, e.g. "Remote, India · Full-time". */
+  arrangement?: string;
   from: string;
   to: string;
   bullets: string[];
@@ -32,6 +34,7 @@ interface Props {
 const {
   role,
   organisation,
+  arrangement,
   from,
   to,
   bullets,
@@ -49,6 +52,7 @@ const CONFIDENTIAL: Status = 'CONFIDENTIAL';
     <div>
       <Tag>{role}</Tag>
       <p class="org">{organisation}</p>
+      {arrangement && <p class="org">{arrangement}</p>}
     </div>
     {
       !timeline && (
@@ -63,7 +67,7 @@ const CONFIDENTIAL: Status = 'CONFIDENTIAL';
     confidential && (
       <p class="confidential">
         <StatusBadge status={CONFIDENTIAL} />
-        <span class="confidential-note">Client work — described at CV level</span>
+        <span class="confidential-note">Product details confidential — described at CV level</span>
       </p>
     )
   }

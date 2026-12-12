@@ -64,6 +64,9 @@ export const profileSchema = z
           .object({
             role: z.string().min(1),
             organisation: z.string().min(1),
+            /** The CV's two lists: full-time employment, or freelance work. */
+            group: z.enum(['professional', 'freelance']),
+            arrangement: z.string().min(1),
             from: z.string().min(1),
             to: z.string().min(1),
             /** True where the engagement is described only at CV level. */

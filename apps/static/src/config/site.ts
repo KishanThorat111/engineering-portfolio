@@ -5,15 +5,20 @@
  */
 export const SITE = {
   name: 'Kishan Thorat',
-  role: 'Software Engineer',
+  /** The LinkedIn and CV headline, verbatim (CV_SOURCE.md, Dec 2026). */
+  role: 'Software Engineer | Full-Stack and AI Automation',
   /** Locked one-sentence claim — blueprint §1. Wording change requires an amendment. */
   claim: 'I design, build, and operate production systems.',
-  /** Locked sub-line — blueprint §1. */
+  /**
+   * Blueprint §1's sub-line, restated from the Dec 2026 CV summary: the
+   * positioning is the engineer, not the products, and experience is dated
+   * ("since 2022"), never counted in years.
+   */
   subline:
-    'Three multi-tenant SaaS platforms — one in daily use at a hospital, one live with ' +
-    'subscription billing — engineered and operated end-to-end as sole engineer, alongside ' +
-    'enterprise AI workflow automation for a UK client.',
-  email: 'kishanthorat111@outlook.com',
+    'Software engineer across the full stack and AI automation since 2022: production web ' +
+    'applications, business workflows automated with n8n and LLM APIs, and a multi-tenant ' +
+    'hospital platform taken from first commit to daily production use as its only engineer.',
+  email: 'contact@kishanthorat.com',
   /*
    * There is deliberately no phone number here.
    *
@@ -23,19 +28,24 @@ export const SITE = {
    * print-only CSS class, which kept it out of sight but left it in the page
    * source for anything harvesting contact details. Do not add it back here.
    */
-  linkedin: 'https://linkedin.com/in/kishanthorat',
+  linkedin: 'https://www.linkedin.com/in/kishanthorat',
   github: 'https://github.com/KishanThorat111',
   repo: 'https://github.com/KishanThorat111/engineering-portfolio',
-  location: 'Belagavi, India',
-  /** Blueprint §2, Home section 6. Traces to the CV's Additional Information line. */
-  availability: 'Open to relocation — UK · available immediately',
-  languages: ['English', 'Hindi', 'Kannada', 'Marathi'],
+  location: 'Belagavi (Belgaum), Karnataka, India',
+  /** Traces to the CV's availability line. */
+  availability: 'Available immediately · remote from India, or relocating to the UK, UAE or US',
+  openTo: 'Software Engineer, Full-Stack, Forward Deployed Engineer and AI automation roles',
+  languages: ['English (CEFR C1, assessed by Ecctis UK)', 'Hindi', 'Marathi', 'Kannada'],
 } as const;
 
-/** Hero status chips — blueprint §2, Home section 1 (locked set). */
+/**
+ * Hero status chips — blueprint §2, Home section 1. Restated Dec 2026: the
+ * menu platform is no longer live, so the old "1 live with billing" chip
+ * would be false. Dates, not counts of years.
+ */
 export const STATUS_CHIPS = [
-  '3 platforms',
-  '1 in hospital production',
-  '1 live with billing',
-  '1 pre-launch',
+  'Full-stack · AI automation',
+  'Software engineer since 2022',
+  'Hospital platform live since Mar 2026',
+  'Available immediately',
 ] as const;

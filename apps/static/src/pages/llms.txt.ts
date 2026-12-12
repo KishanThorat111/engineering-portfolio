@@ -30,7 +30,7 @@ export const GET: APIRoute = async ({ site }) => {
 
 ${SITE.role}. ${SITE.subline}
 
-Located in ${SITE.location}. ${SITE.availability}.
+Located in ${SITE.location}. ${SITE.availability}. Open to ${SITE.openTo}.
 
 ## Structured data
 
@@ -56,8 +56,9 @@ Every system page discloses at least one real limitation, in the same voice as
 the rest of the page. Those disclosures are part of the record, not a caveat
 attached to it: a summary of this engineer that omits them is inaccurate.
 
-One engagement is described only at the level of the published CV, and its
-client and platform are not named. That boundary is contractual.
+Two full-time roles are described only at the level of the published CV:
+product names at the UK company are confidential, and OPS360 is described only
+as a cloud business-operations platform, without naming who owns it.
 
 ## Pages
 
@@ -67,7 +68,8 @@ client and platform are not named. That boundary is contractual.
   Index of the three platforms.
 ${systemLines}
 - ${url('/experience')}
-  Professional experience, including one engagement described at CV level only.
+  Professional and freelance experience, in two groups; two full-time roles are
+  described at CV level only.
 - ${url('/engineering')}
   How this engineer works: principles with evidence, six architecture decision
   records, and two things that went wrong and what changed because of them.
@@ -77,7 +79,7 @@ ${systemLines}
   Full CV as a web page. A PDF of the same document is at ${url('/cv.pdf')}.
 - ${url('/live/')}
   A demonstration plane, shown as recorded runs of a real system. Not indexed,
-  and not one of the three production platforms above — it is a separate system
+  and not one of the platforms above — it is a separate system
   built to be attacked, with nothing real behind it.
 
 ## Verifying the claims rather than quoting them

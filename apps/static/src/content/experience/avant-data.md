@@ -1,14 +1,16 @@
 ---
 role: 'Full-Stack Developer (Freelance)'
-organisation: 'Avant Data Ltd, UK (Remote)'
-from: 'Jun 2023'
-to: 'Dec 2025'
+organisation: 'Avant Data Ltd'
+group: 'freelance'
+arrangement: 'Remote (UK client)'
+from: 'Nov 2022'
+to: 'Oct 2023'
 confidential: false
 bullets:
-  - 'Delivered a full-stack e-commerce application (Angular, TypeScript, Node.js, MongoDB, JWT authentication) that the company adopted as its internal reference for demonstrations; automated build and deployment with GitHub Actions to Azure.'
-  - 'Built and SEO-optimised websites for Avant Data and a partner agency; tested APIs with Postman and Selenium.'
+  - 'Built a full-stack e-commerce proof of concept with Angular, TypeScript, Node.js, Express and MongoDB: catalogue, search, cart, checkout, admin panel, JWT authentication and role-based access.'
+  - 'Built the company’s IT services website and WordPress tech blog, and AI bots on WhatsApp and Telegram, including a billing bot for a solicitors’ firm that turns dictated hours into a finished invoice.'
 source:
   document: 'CV'
-  ref: 'Experience — Avant Data Ltd, Jun 2023 to Dec 2025'
-order: 2
+  ref: 'Freelance experience — Avant Data Ltd, Nov 2022 to Oct 2023'
+order: 5
 ---

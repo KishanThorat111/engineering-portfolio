@@ -4,6 +4,7 @@
 # that link and the CI link gate will say so.
 title: 'Hospital housekeeping operations'
 status: 'IN_PRODUCTION_HOSPITAL'
+statusDetail: 'since Mar 2026'
 role: 'Sole engineer — architecture, build, security, deployment, operations'
 stack:
   - 'Node.js / Fastify'
@@ -16,18 +17,20 @@ problem: 'Cleaning had to be provable in a clinical setting, not just reported b
 summary: >-
   A multi-tenant platform for hospital housekeeping: QR-anchored cleaning verification with
   photo evidence, maintenance ticketing that patients and nurses can raise without an account,
-  staff attendance and leave, and accreditation reporting. It runs in daily production at a
-  NABH-accredited hospital, on one virtual machine, operated by one engineer.
+  staff attendance and leave, and accreditation reporting. It has run in daily production at KLE
+  Dr. Prabhakar Kore Hospital & MRC since Mar 2026, on one GCP virtual machine with Cloudflare R2
+  storage, operated by one engineer.
 
 limitations:
   - limitation: >-
-      There is no automated test suite. Not a thin one — none. Every deploy of a system a
-      hospital uses daily rests on manual verification and a single content-freshness check
-      in the pipeline (as of Jul 2026).
+      It went into daily production with no automated test suite. Not a thin one — none.
+      Every deploy of a system a hospital uses daily rested on manual verification and a
+      single content-freshness check in the pipeline (as of Jul 2026).
     addressedBy: >-
-      Nothing retrofitted here yet, and saying otherwise would be the lie. What changed is
-      what came next: the following platform was held behind a formal readiness programme
-      with CI-gated tests and a tenant-isolation suite before its first user.
+      Tests came after the users, not before them: role-based access and per-hospital data
+      isolation were verified by tests by Oct 2026. The larger change was what came next: the
+      following platform was held behind a formal readiness programme with CI-gated tests and a
+      tenant-isolation suite before its first user.
     source:
       document: 'KB:WTMS'
       ref: '§14 Testing and §15 finding 1 — no unit, integration, or end-to-end tests exist'
@@ -41,6 +44,15 @@ limitations:
     source:
       document: 'KB:WTMS'
       ref: '§12 Cost controls and §15 finding 2 — in-process Maps, not distributed'
+  - limitation: >-
+      It serves one hospital, from one virtual machine. The offline phone outbox is built and
+      tested but not released to production (as of Dec 2026).
+    addressedBy: >-
+      Stated as unreleased rather than counted as shipped: this case study describes only what
+      runs in production.
+    source:
+      document: 'CV'
+      ref: 'Systems and projects — WTMS status, checked 12 Dec 2026'
 
 metrics:
   - value: '500,000'

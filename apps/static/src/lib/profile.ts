@@ -23,7 +23,7 @@ import { getCollection } from 'astro:content';
 import { STATUS_LABELS } from '../schemas/constitution';
 import { profileSchema, type Profile } from '../schemas/profile';
 import { SITE } from '../config/site';
-import { CV_PROFILE, CV_ROLES, CV_SKILLS } from '../config/cv';
+import { CV_PROFILE, CV_SKILLS } from '../config/cv';
 
 /** Absolute URL against the configured production origin (blueprint §7.4). */
 function absolute(path: string, origin: URL): string {
@@ -48,7 +48,7 @@ export async function buildProfile(origin: URL): Promise<Profile> {
       headline: SITE.claim,
       summary: CV_PROFILE,
       location: SITE.location,
-      availability: SITE.availability,
+      availability: `${SITE.availability} · open to ${SITE.openTo}`,
       languages: [...SITE.languages],
     },
 
@@ -71,6 +71,8 @@ export async function buildProfile(origin: URL): Promise<Profile> {
     experience: experience.map((entry) => ({
       role: entry.data.role,
       organisation: entry.data.organisation,
+      group: entry.data.group,
+      arrangement: entry.data.arrangement,
       from: entry.data.from,
       to: entry.data.to,
       confidential: entry.data.confidential,
@@ -111,8 +113,7 @@ export async function buildProfile(origin: URL): Promise<Profile> {
       disclosure:
         'This is a demonstration plane, physically separate from any production system, with ' +
         'no path to one. Every tenant it creates is destroyed on a TTL by a scheduled job. It ' +
-        'is not one of the three production platforms described above and must not be ' +
-        'reported as one.',
+        'is not one of the systems described above and must not be reported as one.',
       attackable: true as const,
     },
 
@@ -125,9 +126,10 @@ export async function buildProfile(origin: URL): Promise<Profile> {
         'counts, revenue figures, or uptime percentages here because none exist in a form ' +
         'that can be verified — not because they are bad.',
       confidentialWork:
-        'One engagement is described only at the level of the published CV, and its client ' +
-        'and platform are not named. That boundary is contractual, and it is enforced by a ' +
-        'build gate rather than by intention.',
+        'Two full-time roles are described only at the level of the published CV: product ' +
+        'names at the UK company are confidential, and OPS360 is described only as a cloud ' +
+        'business-operations platform, without naming who owns it. That boundary is enforced ' +
+        'by a build gate rather than by intention.',
     },
   };
 

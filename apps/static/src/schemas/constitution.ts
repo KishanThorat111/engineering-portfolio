@@ -37,7 +37,18 @@ import bannedList from '../../../../content/banned.json';
  * platform's status is the single most consequential claim on the site. A typo
  * in a free-text status field would be invisible; here it fails the build.
  */
-export const STATUSES = ['IN_PRODUCTION_HOSPITAL', 'LIVE', 'PRE_LAUNCH', 'CONFIDENTIAL'] as const;
+export const STATUSES = [
+  'IN_PRODUCTION_HOSPITAL',
+  'LIVE',
+  'PRE_LAUNCH',
+  /**
+   * Built and deployed, and no longer running (Dec 2026: the menu platform's
+   * server was switched off on 5 Dec 2026). Its own status so a stopped
+   * system can never render as LIVE by default.
+   */
+  'OFFLINE',
+  'CONFIDENTIAL',
+] as const;
 
 export type Status = (typeof STATUSES)[number];
 
@@ -51,6 +62,7 @@ export const STATUS_LABELS: Record<Status, { glyph: string; label: string; tone:
   IN_PRODUCTION_HOSPITAL: { glyph: '●', label: 'IN PRODUCTION — HOSPITAL', tone: 'accent' },
   LIVE: { glyph: '●', label: 'LIVE', tone: 'accent' },
   PRE_LAUNCH: { glyph: '◐', label: 'PRE-LAUNCH', tone: 'warm' },
+  OFFLINE: { glyph: '○', label: 'OFFLINE', tone: 'muted' },
   CONFIDENTIAL: { glyph: '▪', label: 'CONFIDENTIAL', tone: 'muted' },
 };
 

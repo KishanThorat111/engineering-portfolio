@@ -54,6 +54,9 @@ const { counts } = Astro.props;
  * unbroken copy below repeats for anything that reads rather than looks.
  */
 const CLAIM_LINES = ['I design,', 'build,', 'and operate'] as const;
+
+/* The headline, on the eyebrow's two lines: "Software Engineer" / "Full-Stack and AI Automation". */
+const [ROLE_TITLE, ROLE_FOCUS] = SITE.role.split(' | ');
 const CLAIM_TAIL = 'production systems.';
 
 /**
@@ -199,7 +202,7 @@ const HOPS: Hop[] = [
 >
   {/* ── Left column ─────────────────────────────────────────────── */}
   <div class="enter__col">
-    <p class="enter__eyebrow">Engineering complexity<br />into real systems.</p>
+    <p class="enter__eyebrow">{ROLE_TITLE}<br />{ROLE_FOCUS}</p>
 
     {
       /*

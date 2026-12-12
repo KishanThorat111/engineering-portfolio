@@ -15,16 +15,18 @@ import JsonLd from '../components/JsonLd.astro';
 import { profilePageSchema } from '../lib/structured-data';
 import { SITE } from '../config/site';
 
+import { getCollection } from 'astro:content';
+import { CV_CERTIFICATIONS, CV_EDUCATION, CV_GROUPS, CV_PROFILE, CV_SKILLS } from '../config/cv';
+
 const description =
-  'Curriculum vitae: software engineer taking systems from design through to operated production.';
-import {
-  CV_CERTIFICATIONS,
-  CV_EARLIER_CAREER,
-  CV_EDUCATION,
-  CV_PROFILE,
-  CV_ROLES,
-  CV_SKILLS,
-} from '../config/cv';
+  'Curriculum vitae: software engineer across the full stack and AI automation since 2022.';
+
+/* The same entries /experience and /api/profile.json render — one source for the roles. */
+const roles = (await getCollection('experience')).sort((a, b) => a.data.order - b.data.order);
+const groups = CV_GROUPS.map((group) => ({
+  ...group,
+  entries: roles.filter((role) => role.data.group === group.id),
+}));
 ---
 
 <BaseLayout title={`CV — ${SITE.name}`} description={description}>
@@ -51,7 +53,7 @@ import {
     <article class="cv">
       <header class="cv-header">
         <h1>{SITE.name}</h1>
-        <p class="cv-title">Software Engineer — full-stack and AI workflow automation</p>
+        <p class="cv-title">{SITE.role}</p>
         <ul class="cv-contact">
           {
             /* No phone number here, deliberately. It is injected into the PDF at
@@ -65,53 +67,43 @@ import {
           <li><a href={`mailto:${SITE.email}`}>{SITE.email}</a></li>
           <li><a href={SITE.linkedin} rel="me noopener">linkedin.com/in/kishanthorat</a></li>
           <li><a href={SITE.github} rel="me noopener">github.com/KishanThorat111</a></li>
+          <li><a href={Astro.site!.href}>{Astro.site!.host}</a></li>
         </ul>
       </header>
 
       <section class="cv-section">
-        <h2>Profile</h2>
+        <h2>Summary</h2>
         <p>{CV_PROFILE}</p>
       </section>
 
-      <section class="cv-section">
-        <h2>Experience</h2>
-        {
-          CV_ROLES.map((role) => (
-            <div class="role">
-              <div class="role-head">
-                <h3>
-                  {role.title} <span class="role-org">— {role.organisation}</span>
-                </h3>
-                <p class="role-period">{role.period}</p>
-              </div>
-              {role.note && <p class="role-note">{role.note}</p>}
-              {role.bullets.length > 0 && (
+      {
+        groups.map((group) => (
+          <section class="cv-section">
+            <h2>{group.title}</h2>
+            {group.entries.map((role) => (
+              <div class="role">
+                <div class="role-head">
+                  <h3>
+                    {role.data.role} <span class="role-org">— {role.data.organisation}</span>
+                  </h3>
+                  <p class="role-period">
+                    {role.data.from} – {role.data.to}
+                  </p>
+                </div>
+                <p class="role-note">{role.data.arrangement}</p>
                 <ul class="role-bullets">
-                  {role.bullets.map((bullet) => (
+                  {role.data.bullets.map((bullet) => (
                     <li>{bullet}</li>
                   ))}
                 </ul>
-              )}
-              {role.platforms &&
-                role.platforms.map((platform) => (
-                  <div class="platform">
-                    <h4>{platform.name}</h4>
-                    <p class="platform-meta">{platform.meta}</p>
-                    <ul class="role-bullets">
-                      {platform.bullets.map((bullet) => (
-                        <li>{bullet}</li>
-                      ))}
-                    </ul>
-                  </div>
-                ))}
-            </div>
-          ))
-        }
-        <p class="earlier">{CV_EARLIER_CAREER}</p>
-      </section>
+              </div>
+            ))}
+          </section>
+        ))
+      }
 
       <section class="cv-section">
-        <h2>Technical skills</h2>
+        <h2>Skills</h2>
         <dl class="skills">
           {
             CV_SKILLS.map((skill) => (
@@ -133,6 +125,7 @@ import {
                 <span class="qualification">{entry.qualification}</span>
                 <span class="institution">{entry.institution}</span>
                 <span class="period">{entry.period}</span>
+                {entry.note && <span class="institution">{entry.note}</span>}
               </li>
             ))
           }
@@ -140,15 +133,14 @@ import {
       </section>
 
       <section class="cv-section">
-        <h2>Certifications</h2>
+        <h2>Certificates (2024)</h2>
         <p class="certifications">{CV_CERTIFICATIONS}</p>
       </section>
 
       <section class="cv-section">
-        <h2>Additional information</h2>
-        <p>
-          {SITE.availability} · Languages: {SITE.languages.join(', ')}
-        </p>
+        <h2>Availability and languages</h2>
+        <p>Open to {SITE.openTo}. {SITE.availability}.</p>
+        <p>Languages: {SITE.languages.join(', ')}</p>
       </section>
     </article>
   </div>
@@ -269,29 +261,6 @@ import {
   .role-bullets li {
     font-size: var(--text-sm);
     line-height: var(--leading-body);
-  }
-
-  .platform {
-    margin-block-start: var(--space-6);
-    padding-inline-start: var(--space-4);
-    border-inline-start: var(--border-width) solid var(--border);
-  }
-
-  .platform h4 {
-    font-size: var(--text-base);
-  }
-
-  .platform-meta {
-    margin-block-start: var(--space-1);
-    font-family: var(--font-mono);
-    font-size: var(--text-xs);
-    color: var(--text-muted);
-  }
-
-  .earlier {
-    margin-block-start: var(--space-8);
-    font-size: var(--text-sm);
-    color: var(--text-muted);
   }
 
   .skills {
@@ -477,14 +446,6 @@ import {
       border: var(--border-width) solid var(--glass-edge-strong);
       border-radius: 999px;
     }
-
-    .platform {
-      padding: var(--space-4) var(--space-4) var(--space-4) var(--space-6);
-      border: var(--border-width) solid var(--glass-edge);
-      border-inline-start: 2px solid var(--hue-violet);
-      border-radius: var(--radius-lg);
-      background: rgb(5 7 12 / 0.4);
-    }
   }
 
   @media screen and (min-width: 768px) {
@@ -529,11 +490,6 @@ import {
       margin-block-start: 0.7rem;
     }
 
-    .platform {
-      margin-block-start: 0.55rem;
-      padding-inline-start: 0.5rem;
-    }
-
     .role-bullets {
       margin-block-start: 0.3rem;
       gap: 0.15rem;
@@ -554,16 +510,11 @@ import {
       gap: 0.45rem;
     }
 
-    .earlier {
-      margin-block-start: 0.7rem;
-    }
-
     .cv-contact {
       margin-block-start: 0.4rem;
     }
 
     .role,
-    .platform,
     .education li,
     .skill {
       break-inside: avoid;
@@ -592,10 +543,6 @@ import {
       font-size: 11pt;
     }
 
-    .platform h4 {
-      font-size: 10pt;
-    }
-
     .role-bullets li,
     .skill dd,
     .role-note {
@@ -603,14 +550,9 @@ import {
     }
 
     .role-period,
-    .platform-meta,
     .skill dt,
     .period {
       font-size: 8pt;
-    }
-
-    .platform {
-      border-inline-start: 0.5pt solid #bbb;
     }
   }
 </style>

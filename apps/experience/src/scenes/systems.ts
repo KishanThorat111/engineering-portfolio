@@ -32,7 +32,7 @@
  */
 import { PALETTE } from '../render/shaders.ts';
 
-export type IslandStatus = 'IN_PRODUCTION_HOSPITAL' | 'LIVE' | 'PRE_LAUNCH' | 'DEMO';
+export type IslandStatus = 'IN_PRODUCTION_HOSPITAL' | 'LIVE' | 'PRE_LAUNCH' | 'OFFLINE' | 'DEMO';
 
 export type Island = {
   id: string;
@@ -78,6 +78,8 @@ export const STATUS_TONE: Record<IslandStatus, string> = {
   IN_PRODUCTION_HOSPITAL: PALETTE.green,
   LIVE: PALETTE.green,
   PRE_LAUNCH: PALETTE.amber,
+  /* Stopped is not a state the register paints. */
+  OFFLINE: PALETTE.structure,
   /* The demo is not a production status and must never borrow signal green. */
   DEMO: PALETTE.record,
 };
@@ -87,6 +89,7 @@ export const STATUS_LABEL: Record<IslandStatus, string> = {
   IN_PRODUCTION_HOSPITAL: 'IN PRODUCTION — HOSPITAL',
   LIVE: 'LIVE',
   PRE_LAUNCH: 'PRE-LAUNCH',
+  OFFLINE: 'OFFLINE',
   DEMO: 'DEMO PLANE',
 };
 
@@ -104,8 +107,9 @@ export const ISLANDS: Island[] = [
     status: 'IN_PRODUCTION_HOSPITAL',
     line: 'Cleaning had to be provable in a clinical setting, not just reported by whoever did it.',
     limitation:
-      'There is no automated test suite. Not a thin one — none. Every deploy rests on manual ' +
-      'verification and a single content-freshness check in the pipeline (as of Jul 2026).',
+      'It went into daily production with no automated test suite. Not a thin one — none. ' +
+      'Every deploy of a system a hospital uses daily rested on manual verification and a ' +
+      'single content-freshness check in the pipeline (as of Jul 2026).',
     at: [2, 0, -21],
     size: [10, 10],
     tint: PALETTE.structure,
@@ -118,11 +122,11 @@ export const ISLANDS: Island[] = [
     id: 'menu',
     index: '02',
     title: 'Digital menu platform',
-    status: 'LIVE',
-    line: 'Real money moves through code I wrote, so a double-fired payment has to be a non-event.',
+    status: 'OFFLINE',
+    line: 'Real money moved through code I wrote, so a double-fired payment had to be a non-event.',
     limitation:
-      'Soft-deleting a tenant anonymises its personal data and sets a purge date thirty days ' +
-      'out — and then nothing enforces it. No scheduled job reads that date (as of Jul 2026).',
+      'It is not running. The application server has been switched off since 5 Dec 2026, so ' +
+      'nothing on this page can be checked against a live system.',
     at: [20, 0, -2],
     size: [9.5, 9.5],
     tint: PALETTE.ember,
@@ -134,13 +138,12 @@ export const ISLANDS: Island[] = [
   {
     id: 'electrical',
     index: '03',
-    title: 'Electrical inspection platform',
+    title: 'Electrical maintenance platform',
     status: 'PRE_LAUNCH',
     line: 'Everything I learned running a system without a safety net, applied before the first user arrives.',
     limitation:
-      'Nobody uses it. No production users, no operating history, nothing that has survived a ' +
-      'real workload. Its readiness audit returned not-ready, two critical blockers open ' +
-      '(as of Jul 2026).',
+      'Nobody uses it. There are no production users, no operating history, and nothing here has ' +
+      'survived contact with a real workload; its server is switched off (as of Dec 2026).',
     at: [10, 0, 16],
     size: [9.5, 9.5],
     tint: PALETTE.record,

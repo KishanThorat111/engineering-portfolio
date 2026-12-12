@@ -103,14 +103,25 @@ export const systemSchema = z
 /**
  * Professional experience (blueprint §4.4).
  *
- * `confidential` exists because the OPS360 engagement is NDA-bound. Modelling
- * that constraint as data rather than prose lets the UI render it as a
- * deliberate professionalism signal, so the NDA stops reading as a gap.
+ * `confidential` exists because two employments carry confidentiality
+ * boundaries (product names, and who owns OPS360). Modelling that constraint
+ * as data rather than prose lets the UI render it as a deliberate
+ * professionalism signal, so the boundary stops reading as a gap.
  */
 export const experienceSchema = z
   .object({
     role: publishedText({ min: 3 }),
     organisation: publishedText({ min: 2 }),
+
+    /**
+     * Which of the CV's two lists the entry belongs to (Dec 2026 CV):
+     * full-time employment, or freelance work. An enum so /experience, /cv
+     * and profile.json group identically.
+     */
+    group: z.enum(['professional', 'freelance']),
+
+    /** Where and on what terms, as the CV states it, e.g. "Remote, India · Full-time". */
+    arrangement: publishedText({ min: 6 }),
 
     /** Absolute start date — blueprint §3.5 bans relative dating. */
     from: dateQualifierSchema,

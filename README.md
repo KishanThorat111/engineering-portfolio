@@ -1,7 +1,7 @@
 # engineering-portfolio
 
-Source for an evidence-first engineering portfolio, currently served at
-[portfolio.kishanthorat.workers.dev](https://portfolio.kishanthorat.workers.dev).
+Source for an evidence-first engineering portfolio, served at
+[kishanthorat.com](https://kishanthorat.com).
 
 Every claim on the site traces to a source document, every number carries its date
 qualifier, and every case study discloses at least one honest limitation. Those rules are

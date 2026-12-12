@@ -40,16 +40,17 @@ export const previewSystems: Array<{
   },
   {
     title: 'Digital menu platform',
-    status: 'LIVE',
+    status: 'OFFLINE',
+    statusDetail: 'server switched off since 5 Dec 2026',
     problem:
       'Restaurants needed a menu a customer reaches by scanning a QR code, and billing that survives a double-fired payment.',
     stack: ['Fastify', 'PostgreSQL', 'Razorpay'],
     href: PREVIEW_HREF,
   },
   {
-    title: 'Electrical inspection platform',
+    title: 'Electrical maintenance platform',
     status: 'PRE_LAUNCH',
-    statusDetail: 'Q3 2026',
+    statusDetail: 'server switched off, as of Dec 2026',
     problem:
       'Facilities teams needed structured electrical inspections and guest fault reporting in one system.',
     stack: ['Fastify', 'PostgreSQL', 'AWS'],
@@ -86,7 +87,7 @@ export const previewDecisions = [
 export const previewLimitations = [
   limitationSchema.parse({
     limitation:
-      'The hospital platform has no automated test suite, so every deploy depends on manual verification.',
+      'The hospital platform went into production with no automated test suite, so every deploy depended on manual verification.',
     addressedBy:
       'The next platform launched behind a readiness programme with CI-gated tests before its first user.',
     source: { document: 'KB:WTMS', ref: '§14 Testing and §15 finding 1' },
@@ -116,35 +117,37 @@ export const previewMetrics = [
   }),
 ];
 
-/** Both experience states: an NDA-bound engagement and an ordinary one. */
+/** Both experience states: a confidential role and an ordinary one. */
 export const previewExperience = [
   {
     role: 'Software Engineer',
     organisation: 'Vedha IT Solutions',
+    arrangement: 'Remote, India · Full-time',
     from: 'Nov 2025',
-    to: 'Present',
+    to: 'Nov 2026',
     confidential: true,
     bullets: [
-      'Operate a self-hosted n8n automation platform on Azure, with Redis queued execution so production workflows run reliably.',
+      'Deployed and operated a self-hosted n8n platform on an Azure VM in queue mode with Redis for multiple customers.',
     ],
   },
   {
     role: 'Full-Stack Developer (Freelance)',
     organisation: 'Avant Data Ltd',
-    from: 'Jun 2023',
-    to: 'Dec 2025',
+    arrangement: 'Remote (UK client)',
+    from: 'Nov 2022',
+    to: 'Oct 2023',
     confidential: false,
     bullets: [
-      'Delivered a full-stack e-commerce application the company adopted as its internal reference for demonstrations.',
-      'Automated build and deployment with GitHub Actions to Azure.',
+      'Built a full-stack e-commerce proof of concept with Angular, TypeScript, Node.js, Express and MongoDB.',
     ],
   },
 ];
 
-/** The four statuses, so the badge is visible in every state it can hold. */
+/** Every status, so the badge is visible in every state it can hold. */
 export const previewStatuses: Array<{ status: Status; detail?: string }> = [
-  { status: 'IN_PRODUCTION_HOSPITAL' },
+  { status: 'IN_PRODUCTION_HOSPITAL', detail: 'since Mar 2026' },
   { status: 'LIVE' },
-  { status: 'PRE_LAUNCH', detail: 'Q3 2026' },
+  { status: 'PRE_LAUNCH', detail: 'server switched off, as of Dec 2026' },
+  { status: 'OFFLINE', detail: 'since 5 Dec 2026' },
   { status: 'CONFIDENTIAL' },
 ];

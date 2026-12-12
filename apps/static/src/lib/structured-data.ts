@@ -28,7 +28,8 @@ export function personSchema(origin: URL) {
     url: new URL('/', origin).href,
     email: `mailto:${SITE.email}`,
     address: { '@type': 'PostalAddress', addressLocality: SITE.location },
-    knowsLanguage: [...SITE.languages],
+    /* Language names only; the CEFR note stays in the human copy. */
+    knowsLanguage: SITE.languages.map((language) => language.replace(/\s*\(.*\)$/, '')),
     sameAs: [SITE.linkedin, SITE.github],
   };
 }
