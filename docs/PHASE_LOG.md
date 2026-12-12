@@ -4777,3 +4777,17 @@ tooling only; nothing it touches ships. Proven not vacuous: an injected
 - The home LCP measured 2.25 s under Lighthouse's simulated mobile throttling
   in this run; no baseline was taken before the change, and this entry changed
   text only, not the hero image.
+
+### C1 — CI and production
+
+Pushed 06d00ef..25cf8b2 to main (fast-forward from the working branch). CI run
+48919232435: Build & truth gates 22/22, Lighthouse (enforcing) 9/9, recording
+conformance 14/14 — every step success. API run 48919232359 (triggered by the
+lockfile): control-plane tests 17 success, 1 skipped (the `if: failure()`
+upload), container image 6/6. Workers Builds served the new build about 60 s
+after the push. Fetched from https://kishanthorat.com: `/`, `/experience/`,
+`/cv/`, `/cv.pdf`, `/api/profile.json`, `/llms.txt`, `/about/` and
+`/systems/menu-platform/` return 200 and are byte-identical to the local build
+(sha256 prefixes 26f120f1…, eb22d31b…, b1b1ec57…, 56c143ae…, 4854bf6a…,
+5a594862…, f415192a…, d08d147f…). HSTS, CSP, COOP, Permissions-Policy,
+Referrer-Policy, nosniff and X-Frame-Options are still sent on `/`.
