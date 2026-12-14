@@ -36,8 +36,10 @@ plane). They generate from one content source and cannot disagree.
    Unpublished figures are unpublished, not zero.
 5. Banned words never ship (`content/banned.json`, enforced against BUILT
    output for people *and* machines).
-6. Engineer, never founder. 7. Hospital never named; clients never named;
-   OPS360 never exceeds CV wording. 8. Screenshots: demo tenants only.
+6. Engineer, never founder. 7. Employers and clients are named only as on the CV
+   (organisation, title, dates, exactly as in docs/CV_SOURCE.md); their products,
+   staff, patients, customers and internal systems are never named. OPS360 never
+   exceeds CV wording. 8. Screenshots: demo tenants only.
 9. No placeholder content ships. 10. Machine and human layers generate from one
    source and cannot disagree. 11. **The demo is labelled a demo** — never
    implies production. 12. **Liveness is never faked** — degraded says so.
