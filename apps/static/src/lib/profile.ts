@@ -65,7 +65,7 @@ export async function buildProfile(origin: URL): Promise<Profile> {
     /* The CV's taxonomy, split on its own separators rather than re-grouped. */
     skills: CV_SKILLS.map((skill) => ({
       category: skill.label,
-      items: skill.value.split(',').map((item) => item.trim()),
+      items: skill.value.split(/,(?![^(]*\))/).map((item) => item.trim()), // commas inside brackets belong to one item
     })),
 
     experience: experience.map((entry) => ({
