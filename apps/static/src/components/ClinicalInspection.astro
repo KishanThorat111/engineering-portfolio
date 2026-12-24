@@ -1,0 +1,151 @@
+---
+// The spatial order is also the document, keyboard and scrolling order.
+// Sources are editorial notes only. No raw knowledge-base text reaches HTML.
+const layers = [
+  {
+    // CV, hospital contract. KB:WTMS §§6.1, 8.3, public tickets.
+    name: 'QR / Physical entry',
+    title: 'Physical entry',
+    impact:
+      'A scan identifies the room. Anyone there can report a maintenance issue without creating an account.',
+    evidence:
+      'Each location has a globally unique QR code. The server can resolve the location before it knows the hospital. The public form creates a ticket without granting access to the staff dashboard.',
+  },
+  {
+    // KB:WTMS §§7–8, cleaning records, dashboard and reporting.
+    name: 'Clinical operations UI',
+    title: 'Clinical operations UI',
+    impact:
+      'Supervisors can see which rooms need attention and check the photo behind a cleaning record.',
+    evidence:
+      'The dashboard flags overdue shifts and shows room status. The supervisor view limits its history to the photo retention window, so older records in reports can outlast their pictures.',
+  },
+  {
+    // KB:WTMS, POST /cleaning-records, shift windows and duplicate policy.
+    name: 'Application & workflow logic',
+    title: 'Workflow logic',
+    impact: 'A team can explain a late clean. It cannot sign off a shift that hasn’t started.',
+    evidence:
+      'Fastify requires a worker and a photo. Where duplicate checks are enabled, it checks the location, date and shift before writing and repeats the check inside the database transaction. Late submissions require a reason.',
+  },
+  {
+    // KB:WTMS §11. CV, system release status as of December 2026.
+    name: 'Kinetic data / Queue',
+    title: 'Data & background work',
+    impact: 'Photos expire while the cleaning history stays available for review.',
+    evidence:
+      'A scheduled job removes expired photos from Cloudflare R2. If deletion fails, it keeps the database row for a later retry. The job runs in the application process, without an external queue.',
+    limit: 'As of Dec 2026, the offline phone outbox was built and tested but unreleased.',
+  },
+  {
+    // KB:WTMS §6.1; CV, hospital contract, access and isolation tests.
+    name: 'Tenant isolation boundary',
+    title: 'Tenant isolation',
+    impact:
+      'A hospital’s staff can use familiar employee IDs without colliding with another organisation’s records.',
+    evidence:
+      'PostgreSQL enforces uniqueness on the organisation and employee ID together. That constraint prevents collisions. Separate tests check role permissions and access across hospital boundaries.',
+    limit: 'As of Dec 2026, the platform served one hospital.',
+  },
+];
+const ordinal = (i: number) => String(i + 1).padStart(2, '0');
+---
+
+<section id="inspection" aria-label="Clinical operations layer inspection" inert>
+  <div class="atlas-menu">
+    <p class="keyline">System 01 <span aria-hidden="true">/</span> Local interaction</p>
+    <h2>Clinical Operations</h2>
+    <div class="assembly-list">
+      {
+        layers.map((layer, i) => (
+          <button type="button" data-select={i} class="assembly-row">
+            <span>{ordinal(i)}</span>
+            {layer.name}
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <path d="M4 12h15m-6-6 6 6-6 6" />
+            </svg>
+          </button>
+        ))
+      }
+    </div>
+  </div>
+  <div class="atlas-reader" hidden>
+    <div class="layer-rail" role="group" aria-label="Choose layer">
+      <button type="button" data-select="-1" class="return-all"
+        ><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M21 12H4m7-7-7 7 7 7"></path></svg>All
+        layers</button
+      >
+      {
+        layers.map((layer, i) => (
+          <button
+            class="stop"
+            type="button"
+            data-select={i}
+            aria-label={ordinal(i) + ' ' + layer.name}
+            aria-pressed="false"
+          >
+            {ordinal(i)}
+          </button>
+        ))
+      }
+    </div>
+    {
+      layers.map((layer, i) => (
+        <article data-page={i} aria-labelledby={'layer-' + i} hidden>
+          <p class="keyline">
+            Clinical Operations <span aria-hidden="true">/</span> {ordinal(i)}
+          </p>
+          <h2 id={'layer-' + i}>{layer.title}</h2>
+          <p class="impact">{layer.impact}</p>
+          <details class="evidence" name="inspection-evidence">
+            <summary>
+              Production evidence <span>Technical details</span>
+            </summary>
+            <p>{layer.evidence}</p>
+            {layer.limit && <p>{layer.limit}</p>}
+            <a href="/systems/hospital-operations/">
+              Read the case study <span aria-hidden="true">↗</span>
+            </a>
+          </details>
+          {i === 1 && (
+            <details id="pairing-preview" name="inspection-evidence">
+              <summary>
+                <svg viewBox="0 0 56 40" aria-hidden="true">
+                  <path d="M19 5h33v24H21m16 0v6m-8 0h16" />
+                  <rect x="3" y="9" width="14" height="27" rx="3" />
+                  <path d="M9 32h2M27 13v-2h3m10 0h3v2m0 7v2h-3m-10 0h-3v-2" />
+                </svg>
+                <span>
+                  QR phone pairing<small>Local interaction · Preview</small>
+                </span>
+              </summary>
+              <div id="pairing-slot">
+                <svg class="dock" viewBox="0 0 88 88" aria-hidden="true">
+                  <path d="M3 22V5h17M68 5h17v17m0 44v17H68M20 83H3V66" />
+                  <g class="device">
+                    <rect x="28" y="14" width="32" height="60" rx="6" />
+                    <path d="M40 20h8M40 68h8M34 42v-6h6m8 0h6v6m0 5v6h-6m-8 0h-6v-6" />
+                  </g>
+                </svg>
+                <p>
+                  Phone pairing will open here in the next demo. This preview creates no session and
+                  sends no data.
+                </p>
+              </div>
+            </details>
+          )}
+        </article>
+      ))
+    }
+  </div>
+</section>
+<div id="anchors" aria-hidden="true">
+  {
+    layers.map((_, i) => (
+      <button tabindex="-1" data-pin={i} type="button">
+        {ordinal(i)}
+      </button>
+    ))
+  }
+</div>
+<span class="scene-announcement" role="status" aria-atomic="true"></span>

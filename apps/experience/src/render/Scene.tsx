@@ -123,9 +123,10 @@ function FrameGovernor({
   const governor = useMemo(() => new QualityGovernor(initialTier(), onTier), [onTier]);
 
   useFrame((_, delta) => {
+    const previous = governor.report;
     governor.sample(delta * 1000);
     const report = governor.report;
-    if (report.samples > 0) onReport({ p50: report.p50, p95: report.p95, fps: report.fps });
+    if (report !== previous) onReport({ p50: report.p50, p95: report.p95, fps: report.fps });
   });
 
   /*
@@ -139,7 +140,10 @@ function FrameGovernor({
   useEffect(() => {
     const w = window as unknown as { __frameReport?: () => unknown };
     w.__frameReport = () => governor.report;
+    const reset = () => governor.resetWindow();
+    document.addEventListener('visibilitychange', reset);
     return () => {
+      document.removeEventListener('visibilitychange', reset);
       delete w.__frameReport;
     };
   }, [governor]);

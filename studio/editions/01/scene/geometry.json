@@ -1,0 +1,16 @@
+{
+  "triangles": 1287190,
+  "parts": {
+    "30 | Promenade": 130840,
+    "41 | Admission": 139692,
+    "51 | Operations": 163536,
+    "60 | Roof garden": 83776,
+    "10 | Return loop": 490308,
+    "70 | Dining": 126572,
+    "20 | Deck girders": 11368,
+    "21 | Control plane": 108746,
+    "22 | Data backplane": 27984,
+    "80 | Section guides": 4368
+  },
+  "objects": 424
+}

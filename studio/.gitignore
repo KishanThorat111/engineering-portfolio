@@ -1,0 +1,5 @@
+# Local camera studies and Blender scratch files
+/logs/
+/studies/
+*.blend[0-9]*
+__pycache__/

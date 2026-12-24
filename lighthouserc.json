@@ -5,6 +5,7 @@
       "staticDistDir": "./dist",
       "url": [
         "http://localhost/index.html",
+        "http://localhost/work/",
         "http://localhost/systems/hospital-operations/",
         "http://localhost/about/",
         "http://localhost/cv/",
@@ -19,8 +20,8 @@
     "assert": {
       "assertMatrix": [
         {
-          "$comment": "Home and the flagship case study carry the full blueprint §7.5 thresholds: ≥95 performance, ≥95 SEO, ≥95 best-practices, and a perfect accessibility audit.",
-          "matchingUrlPattern": ".*(index\\.html|systems/hospital-operations/)$",
+          "$comment": "Home, the static work lane and the flagship case study carry the full blueprint §7.5 thresholds: ≥95 performance, ≥95 SEO, ≥95 best-practices, and a perfect accessibility audit.",
+          "matchingUrlPattern": ".*(index\\.html|work/|systems/hospital-operations/)$",
           "assertions": {
             "categories:performance": ["error", { "minScore": 0.95 }],
             "categories:accessibility": ["error", { "minScore": 1 }],
@@ -30,7 +31,7 @@
         },
         {
           "$comment": "Every other static route. Accessibility and SEO are properties of the page and are enforced identically everywhere — a screen reader does not care which route it landed on. Performance is asserted only on the two pages §7.5 names, so a heavier page added later fails on the thing that matters rather than on a budget that was never written for it.",
-          "matchingUrlPattern": "^(?!.*(index\\.html|systems/hospital-operations/)$).*",
+          "matchingUrlPattern": "^(?!.*(index\\.html|work/|systems/hospital-operations/)$).*",
           "assertions": {
             "categories:accessibility": ["error", { "minScore": 1 }],
             "categories:seo": ["error", { "minScore": 0.95 }],

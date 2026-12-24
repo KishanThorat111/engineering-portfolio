@@ -1,6 +1,7 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
+import { fileURLToPath } from 'node:url';
 import origin from '../../content/origin.json' with { type: 'json' };
 
 /**
@@ -89,6 +90,15 @@ export default defineConfig({
    * missing, and nothing else changes.
    */
   vite: {
+    // The reference JS decoder runs once off-thread. The default Wasm
+    // decoder would require changing the site's script execution policy.
+    resolve: {
+      alias: {
+        'meshopt-reference': fileURLToPath(
+          new URL('./meshopt_decoder_reference.js', import.meta.resolve('meshoptimizer/decoder')),
+        ),
+      },
+    },
     build: {
       cssTarget: ['chrome111', 'edge111', 'firefox114', 'safari16.4', 'ios16.4'],
     },

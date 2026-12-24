@@ -1,0 +1,579 @@
+/* Keep the roof ribs legible with a little more shade just under the links. */
+.veil::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto auto;
+  width: 65%;
+  height: 19%;
+  background: linear-gradient(180deg, rgba(3, 7, 13, 0.43), rgba(3, 7, 13, 0.26) 46%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 40%);
+}
+[hidden] {
+  display: none !important;
+}
+/* The document scrolls beneath a single full-viewport lens. Focusing a
+   moving marker must never recenter the native scroll track. */
+html[data-scene] .breakwater {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+}
+#pairing-slot {
+  display: flex;
+  align-items: center;
+  gap: 1.15em;
+  padding: 0 0 1.1em;
+}
+#pairing-slot p {
+  margin: 0 !important;
+}
+#pairing-slot .dock {
+  width: 5.8em;
+  height: 5.8em;
+  flex: none;
+  color: #f5c090;
+  background: radial-gradient(#ffd2a119, transparent 65%);
+}
+#pairing-slot .device {
+  fill: #0c1420;
+  stroke: #fff7ed;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #pairing-preview[open] .device {
+    animation: dock-in 0.45s cubic-bezier(0.25, 1, 0.28, 1);
+  }
+  @keyframes dock-in {
+    from {
+      transform: translate(-11px, 6px) rotate(-9deg);
+      opacity: 0;
+    }
+  }
+}
+.scene-announcement {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+#inspection,
+.intro {
+  transition:
+    opacity 0.25s,
+    visibility 0.25s;
+}
+#inspection {
+  position: absolute;
+  left: var(--pad);
+  width: min(36.4vw, 68vh);
+  max-height: 71svh;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #f1ba8961 transparent;
+  padding: 0.42rem;
+  margin-left: -0.42rem;
+  color: var(--ink);
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+[data-inspecting] .intro {
+  opacity: 0;
+  visibility: hidden;
+}
+[data-inspecting] #inspection {
+  transition-property: opacity;
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+#inspection h2 {
+  font-weight: 500;
+  font-size: clamp(35px, min(4.4vw, 7.7svh), 168px);
+  line-height: 0.98;
+  letter-spacing: -0.064em;
+  text-wrap: balance;
+  margin: 0.27em 0 0.48em -0.043em;
+}
+.keyline {
+  color: #f0c49c;
+  text-transform: uppercase;
+  letter-spacing: 0.135em;
+  font-size: max(11px, 0.73rem);
+  font-weight: 550;
+}
+.keyline span {
+  padding-inline: 0.6em;
+  color: #aaa9aa;
+}
+#inspection svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.55;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  width: 1.3em;
+}
+#inspection :focus-visible {
+  outline-offset: 2px;
+  outline: 2px solid var(--gold);
+}
+#inspection button {
+  min-height: max(36px, 2.82rem);
+}
+.assembly-list {
+  border-top: 1px solid #ffffff3d;
+}
+.assembly-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 1.2em;
+  color: #eeeae5;
+  font-size: clamp(14px, 1.17vw, 44px);
+  text-align: left;
+  padding: 0.93em 0;
+  border-bottom: 1px solid #ffffff32;
+  transition:
+    color 0.2s,
+    background-color 0.2s;
+}
+.assembly-row span,
+.stop,
+#anchors button {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.045em;
+  font-weight: 500;
+}
+.assembly-row span {
+  font-size: 0.73em;
+  color: #e4b896;
+}
+.assembly-row svg {
+  margin-left: auto;
+  color: #d1cfcc;
+  transition: transform 0.25s;
+}
+.assembly-row:is(:focus-visible, [data-lit], :hover) {
+  color: var(--gold);
+  background-color: #facfaa0a;
+}
+.assembly-row:is(:focus-visible, [data-lit], :hover) svg {
+  transform: translateX(-25%);
+  color: var(--gold);
+}
+.layer-rail {
+  display: flex;
+  align-items: center;
+  gap: 0.21rem;
+  margin-bottom: clamp(16px, 4svh, 90px);
+}
+.layer-rail .stop {
+  line-height: 1;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  width: max(36px, 2.82rem);
+  font-size: max(0.83rem, 12px);
+  color: #d1d2d6;
+  border: 1px solid transparent;
+}
+.stop:is(:hover, :focus-visible) {
+  border-color: #ffffff80;
+}
+.layer-rail .stop[aria-pressed='true'] {
+  color: #141a23;
+  background: var(--ink);
+}
+.layer-rail .stop:last-child[aria-pressed='true'] {
+  background: #b1edf6;
+}
+.layer-rail .return-all {
+  margin-right: auto;
+  display: flex;
+  align-items: center;
+  gap: 0.62em;
+  letter-spacing: -0.015em;
+}
+.return-all:hover,
+.evidence a:hover {
+  color: var(--gold);
+}
+#inspection article {
+  animation: read-in 0.28s ease-out;
+}
+@keyframes read-in {
+  from {
+    opacity: 0.15;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+#inspection article h2 {
+  font-size: clamp(34px, min(4.22vw, 7.46svh), 162px);
+  margin-bottom: 0.35em;
+}
+.impact {
+  font-weight: 420;
+  letter-spacing: -0.023em;
+  font-size: clamp(17px, 1.43vw, 53px);
+  line-height: 1.38;
+  max-width: 29em;
+  margin-bottom: 1.3em;
+}
+#inspection details {
+  border-top: 1px solid #ffffff42;
+  font-size: max(14px, 1rem);
+}
+#inspection summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  gap: 0.75em;
+  list-style: none;
+  padding: 1em 0;
+  font-weight: 520;
+}
+#inspection summary::-webkit-details-marker {
+  display: none;
+}
+#inspection summary:after {
+  content: '+';
+  margin-left: auto;
+  font-size: 1.45em;
+  line-height: 1;
+  font-weight: 350;
+}
+#inspection details[open] summary:after {
+  content: '−';
+}
+#inspection summary:hover {
+  color: #efc5a2;
+}
+#inspection details p {
+  line-height: 1.54;
+  color: #dadde1;
+  margin-bottom: 0.8em;
+}
+#inspection details a {
+  display: inline-block;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+  margin: 0.25em 0 1.2em;
+}
+.evidence summary {
+  color: #f4cba6;
+}
+.evidence summary span {
+  font-weight: 430;
+  letter-spacing: -0.01em;
+  color: #d0d2d7;
+  font-size: 0.89em;
+}
+#pairing-preview {
+  border-bottom: 1px solid #ffffff42;
+}
+#pairing-preview small {
+  display: block;
+  font-size: 0.84em;
+  color: #bec4ce;
+  font-weight: 430;
+}
+#pairing-preview summary svg {
+  width: 3.1em;
+  color: #f4cba6;
+  transition: transform 0.24s;
+}
+#pairing-preview summary:hover svg {
+  transform: translateX(5%);
+}
+#pairing-preview[open] summary svg {
+  transform: scale(0.91);
+}
+#anchors {
+  display: none;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+[data-inspecting][data-layer='overview'] #world[data-state='ready'] ~ #anchors {
+  display: block;
+}
+#anchors button {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: auto;
+  min-width: 34px;
+  width: 2.6rem;
+  aspect-ratio: 1;
+  box-shadow: 0 0 0 0.18em #10192761;
+  background: #121b25eb;
+  border: 1px solid #fad3b6;
+  color: #ffe2c8;
+  font-size: max(0.8rem, 11px);
+  border-radius: 50%;
+  will-change: transform;
+  transition:
+    color 0.18s,
+    background-color 0.18s;
+  animation: appear 0.32s ease-out;
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+#anchors button:before {
+  content: '';
+  position: absolute;
+  left: 100%;
+  height: 1px;
+  width: 2.7vw;
+  top: 50%;
+  background: linear-gradient(90deg, currentColor, transparent);
+  pointer-events: none;
+}
+#anchors button:last-child {
+  border-color: #a2f1ff;
+  color: #a2f1ff;
+}
+#anchors button:is(:hover, [data-lit]) {
+  background: #f8c9a3;
+  color: #141c22;
+}
+#anchors button:last-child:is(:hover, [data-lit]) {
+  background: #a2f1ff;
+}
+#read-layers {
+  display: none;
+}
+#world[data-state='fallback'] ~ footer #read-layers {
+  display: block;
+  min-height: 44px;
+  border: 1px solid #ffffff94;
+  border-radius: 3em;
+  padding: 0 1.15em;
+}
+[data-inspecting] #world[data-state='fallback'] ~ .veil {
+  background: #070d17de;
+}
+@media (min-aspect-ratio: 1/1) and (min-height: 541px) {
+  [data-layer]:not([data-layer='overview']) #inspection {
+    top: 19svh;
+    max-height: 67svh;
+  }
+}
+@media (max-width: 1150px) and (orientation: landscape) {
+  #inspection {
+    width: 41vw;
+  }
+  .assembly-row {
+    padding: 0.78em 0;
+  }
+  .evidence summary span {
+    display: none;
+  }
+}
+@media (max-aspect-ratio: 1/1) {
+  #inspection {
+    top: 10.6svh;
+    max-height: 38.4svh;
+    width: calc(100% - var(--pad) * 2 + 0.84rem);
+  }
+  #inspection h2 {
+    font-size: clamp(24px, min(7.9vw, 4.2svh), 58px);
+    margin: 0.24em 0 0.36em;
+  }
+  #inspection article h2 {
+    font-size: clamp(24px, min(8vw, 4.3svh), 58px);
+  }
+  .keyline {
+    font-size: clamp(9.5px, 1.55vw, 15px);
+  }
+  .assembly-row {
+    line-height: 1.2;
+    font-size: clamp(13px, 2.4vw, 21px);
+    padding: 0;
+    min-height: 0;
+    height: clamp(34px, 5.43svh, 72px);
+  }
+  .layer-rail {
+    margin-bottom: 1.5svh;
+    gap: 0.13rem;
+  }
+  .return-all {
+    font-size: 13px;
+  }
+  .impact {
+    font-size: clamp(15px, 2.47vw, 23px);
+    margin-bottom: 0.75em;
+    max-width: 35em;
+  }
+  #inspection summary {
+    padding: 0.54em 0;
+    font-size: clamp(13px, 2vw, 18px);
+  }
+  #inspection details p {
+    font-size: clamp(14px, 1.94vw, 19px);
+  }
+  html[data-layer]:not([data-layer='overview']) .veil {
+    background: linear-gradient(
+      #070e19e0,
+      #09121cdc 34%,
+      #07111b40 53%,
+      transparent 65%,
+      transparent 80%,
+      #080c16df
+    );
+  }
+  html[data-layer] #inspection:has(details[open]) {
+    max-height: 76svh;
+    z-index: 1;
+  }
+  html[data-layer]:has(.evidence[open]) .veil:before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(#09121ce6 60%, #09121cb0);
+  }
+  html[data-layer]:has(#pairing-preview[open]) .veil:before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(#09121cf7 48%, transparent 66%);
+  }
+  #pairing-slot .dock {
+    height: 4em;
+    width: 4em;
+  }
+  #anchors button {
+    width: 30px;
+    min-width: 30px;
+  }
+  #anchors button:before {
+    width: 6vw;
+  }
+  .assembly-row {
+    height: clamp(34px, 5.26svh, 64px);
+  }
+  #world[data-state='fallback'] ~ footer #read-layers {
+    font-size: 12px;
+  }
+}
+@media (max-height: 690px) and (orientation: portrait) {
+  #inspection {
+    top: 9.7svh;
+    max-height: 44svh;
+  }
+  #inspection .assembly-row {
+    height: clamp(31px, 5.4svh, 36px);
+  }
+  #anchors button {
+    min-width: 26px;
+    width: 26px;
+    font-size: 10px;
+  }
+  #inspection button {
+    min-height: 31px;
+  }
+  .layer-rail .stop {
+    width: 31px;
+  }
+  #inspection h2 {
+    font-size: 24px;
+  }
+  #inspection article h2 {
+    font-size: 25px;
+  }
+  .impact {
+    font-size: 14px;
+    margin-bottom: 0.44em;
+    line-height: 1.25;
+  }
+  .layer-rail {
+    margin-bottom: 0.7svh;
+  }
+  #inspection article h2 {
+    margin: 0.17em 0 0.27em;
+  }
+  .keyline {
+    font-size: 9px;
+  }
+  #inspection summary {
+    min-height: 35px;
+    padding: 0.35em 0;
+  }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  #inspection {
+    top: 13.6svh;
+    max-height: 70svh;
+  }
+  .assembly-row {
+    min-height: 32px;
+    padding: 0.42em 0;
+  }
+  #inspection .assembly-row {
+    min-height: 32px;
+  }
+  #inspection .layer-rail button {
+    min-height: 31px;
+  }
+  #inspection .layer-rail .stop {
+    width: 31px;
+  }
+  #inspection summary {
+    min-height: 32px;
+    padding: 0.4em 0;
+  }
+  #inspection .impact {
+    margin-bottom: 0.65em;
+  }
+  .layer-rail {
+    margin-bottom: 8px;
+  }
+  #inspection h2,
+  #inspection article h2 {
+    font-size: 27px;
+  }
+  .impact {
+    font-size: 14px;
+  }
+  #inspection details {
+    font-size: 13px;
+  }
+}
+@media (max-width: 370px) {
+  .layer-rail {
+    gap: 0;
+  }
+  .layer-rail .stop {
+    width: 31px;
+    min-height: 31px;
+  }
+  .return-all {
+    font-size: 12px;
+    gap: 0.3em;
+  }
+  .evidence summary span {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #inspection article,
+  #anchors button {
+    animation: none;
+  }
+  .assembly-row svg,
+  #pairing-preview summary svg {
+    transform: none !important;
+  }
+}

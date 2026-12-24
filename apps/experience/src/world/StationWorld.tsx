@@ -27,7 +27,7 @@
  * asked to end. The membrane shader it introduced is retained in
  * `render/shaders.ts` and is still the isolation material.
  */
-import { Suspense, useEffect, useMemo, useRef } from 'react';
+import { Suspense, useEffect, useMemo } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 
@@ -72,14 +72,13 @@ const ORDER: StationId[] = STATIONS.map((s) => s.id);
 function FrameReporter({ governor }: { governor: QualityGovernor }) {
   const setTier = useWorld((s) => s.setTier);
   const setFrame = useWorld((s) => s.setFrame);
-  const last = useRef(0);
 
   useFrame((_, delta) => {
+    const previous = governor.report;
     governor.sample(delta * 1000);
     const report = governor.report;
-    // Push only when the window rolls, not every frame.
-    if (report.samples > 0 && report.p95 !== last.current) {
-      last.current = report.p95;
+    // Two windows can have identical p95 but different fps or quality tiers.
+    if (report !== previous) {
       setFrame({ p50: report.p50, p95: report.p95, fps: report.fps });
       if (report.tier !== undefined) setTier(report.tier, report.reason);
     }
@@ -89,16 +88,17 @@ function FrameReporter({ governor }: { governor: QualityGovernor }) {
 }
 
 /** Pauses rendering when the tab is hidden. A hidden canvas earns nothing. */
-function OffscreenPause() {
+function OffscreenPause({ governor }: { governor: QualityGovernor }) {
   const { invalidate, setFrameloop } = useThree();
   useEffect(() => {
     const onVisibility = () => {
+      governor.resetWindow();
       setFrameloop(document.hidden ? 'never' : 'always');
       if (!document.hidden) invalidate();
     };
     document.addEventListener('visibilitychange', onVisibility);
     return () => document.removeEventListener('visibilitychange', onVisibility);
-  }, [invalidate, setFrameloop]);
+  }, [governor, invalidate, setFrameloop]);
   return null;
 }
 
@@ -254,7 +254,7 @@ export function StationWorld() {
       <ambientLight intensity={0.1} />
 
       <FrameReporter governor={governor} />
-      <OffscreenPause />
+      <OffscreenPause governor={governor} />
       <CameraRig station={station} reducedMotion={reducedMotion} />
 
       {/*

@@ -4791,3 +4791,96 @@ after the push. Fetched from https://kishanthorat.com: `/`, `/experience/`,
 (sha256 prefixes 26f120f1…, eb22d31b…, b1b1ec57…, 56c143ae…, 4854bf6a…,
 5a594862…, f415192a…, d08d147f…). HSTS, CSP, COOP, Permissions-Policy,
 Referrer-Policy, nosniff and X-Frame-Options are still sent on `/`.
+
+## 24 Dec 2026 — Phase 1, Checkpoint 2 · Local WebGL2 review
+
+The owner approved the Checkpoint 1.5 scene and the default 3D route. The
+original homepage source moved intact to `/work/`. The gate for its ten
+stations and locked copy follows that path. The new page must link directly
+to work, CV and the demo. The original check for leaked station markup
+caught a reused wrapper class on the new entry. Renamed that wrapper and
+retained the check. Added the work route to the full Lighthouse assertion set.
+
+The homepage uses an R3F demand loop, Zustand input, GSAP for explicit
+open/close and native scrolling. Its clinical model is a local interaction.
+Cyan marks the isolation boundary. No backend signal or telemetry is implied.
+The Three.js renderer starts with a procedural shell and optical carriers.
+After the first draw it fetches the same-origin Meshopt GLB, worker decoder
+and WebP projection maps. The dual camera bakes constrain camera travel.
+The water reflects geometry in a separate low-resolution pass. See
+`studio/README.md` for asset generation and the preview commands.
+
+Local checks on the combined build
+
+- `npm run verify` passed, including the offline release test with Git Bash
+  and stubbed commands. No dependency or lockfile changes.
+- `node --test scripts/quality-test.mjs` passed all ten cases. Promotion uses
+  active time and sustained frame pacing at 60, 90, 120 and 144 Hz. Long
+  pauses discard the partial window.
+- `node scripts/hero-verify.mjs` exercised Chrome with the generated CSP,
+  pointer, button, drag, wheel, Escape, portrait rotation, reduced motion,
+  WebGL unavailable, JavaScript disabled and detail responses held back.
+  The latter opened and closed before those responses were released. All
+  seven local route requests returned HTTP 200. The browser report and
+  screenshots are local artifacts under `build/hero/`.
+
+One cold-context loopback run in headless Chrome 159 on the RTX 5060
+Laptop GPU used a 3840 × 2160 drawing buffer throughout. Two four-second
+samples measured 60.0 draw frames/s and 16.8 ms p95 intervals during
+pointer motion and the open/close cycle. Text LCP was 464 ms. WebGL
+submitted its first interactive frame at 717 ms. Local Brotli transfer
+through that mark was 409,403 bytes, including the 206,590-byte compressed
+entry module. The complete desktop run transferred 1,758,402 bytes. The
+390 × 844 emulation transferred 415,335 bytes initially and 1,504,956
+bytes overall. These are local observations on one GPU.
+
+The exported GLB contains 84,126 triangles. The first visible pass submitted
+3,684 triangles, then 50,944 closed and 80,268 open. The closed reflection
+pass resubmitted 50,940 triangles. The open pose omits that pass.
+
+This checkpoint stops at local review. No physical phone, hosted performance,
+remote CI, deployment, QR exchange or subsequent checkpoint is claimed.
+
+## 24 Dec 2026 — Phase 1, Checkpoint 3 · Clinical layer inspection
+
+The user approved Checkpoint 2. This iteration stays on the local homepage.
+The navigation has a top scrim, and the overview lens raises the bottom of
+the isolation carrier. The landing, public hall, operations gallery, shutter
+and isolation carrier correspond to the five reading stops. The DOM index
+is also the keyboard path and the WebGL-disabled reader.
+
+- Native scroll traverses the overview and the five stops in either direction.
+  Buttons, camera-projected markers, mesh picks and keyboard input share the
+  same selection. Arrow keys and digits choose layers. Escape steps back.
+  Motion preferences apply to camera movement and HTML presentation.
+- The lens reframes around each physical centre. Inspection changes the
+  per-draw material emphasis. A shader carries the alignment rods and
+  conduits between moving mounts. Newly exposed decks need their own finish.
+  Inspection screenshots originally showed the upper facade projected onto
+  the lower deck and the shutter on the isolation carrier.
+- ClinicalInspection.astro derives the accounts of QR resolution, dashboards,
+  cleaning validation, retention and organisation-scoped uniqueness from the
+  hospital project knowledge base, including §§6.1 and 11, and the CV.
+  The scheduled R2 cleanup is distinct from the unreleased phone outbox.
+  The visible mechanism and pairing slot are local interactions. No QR
+  token, network pairing, simulated telemetry or new service is present.
+- One browser trial scrolled away from the intended layer when focusing a
+  marker. The full-viewport lens now stays fixed while the document advances.
+  The scroll position and selected layer are tested together.
+
+Local verification passed with `npm run verify`, ten timing tests and the
+extended `node scripts/hero-verify.mjs` browser suite. The latter exercised
+the five stops on desktop, touch emulation, reduced motion and WebGL-disabled
+Chrome. The keyboard path checks the actual visible heading and focus return.
+All seven tested routes returned 200. The old homepage source still matches
+the work page byte for byte.
+
+Chrome 159 headless, RTX 5060 Laptop GPU, native 3840 × 2160 drawing buffer.
+Four-second samples for pointer movement, opening/closing and traversing
+the five stops measured 60.0 draw frames/s each, p95 intervals 16.8 ms.
+Text LCP was 464 ms and first interactive submission was 797 ms. Loopback
+Brotli transfers were 416,699 bytes initially and 1,765,698 bytes total
+for desktop, 422,631 and 1,512,252 in portrait emulation. Each increased
+by 7,296 bytes from the Checkpoint 2 reference. No new streamed assets.
+These are local observations. No physical phone or production measurement,
+remote CI or deployment. Stopped for Checkpoint 3 visual review.

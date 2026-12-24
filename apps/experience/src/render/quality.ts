@@ -10,7 +10,7 @@
  * other nineteen. The dossier budgets a twenty-minute visit (§1.5), so the tier
  * has to keep watching.
  *
- * WHY A ROLLING p95 AND NOT A MEAN
+ * WHY WINDOWED p95
  * A mean hides exactly the frames a visitor notices. Two dropped frames a
  * second is a visibly stuttering world with a perfectly acceptable average. p95
  * over a window tracks the bad frames, which are the ones that decide whether
@@ -86,14 +86,16 @@ export function settingsFor(tier: Tier): QualitySettings {
   return { tier, ...TIERS[tier] };
 }
 
-/** 60fps is 16.67ms. The headroom below is deliberate, not sloppy. */
-const TARGET_FRAME_MS = 16.7;
+/** The rendering target remains 60 fps even on high-refresh displays. */
+const TARGET_FRAME_MS = 1000 / 60;
 /** Downgrade above this sustained. ~53fps — the point drops become visible. */
 const DOWNGRADE_P95_MS = 19;
-/** Upgrade only well inside budget, so the decision has margin to be wrong. */
-const UPGRADE_P95_MS = 12;
+/** Allow for vsync jitter and timestamp rounding on a 60 Hz panel. */
+const UPGRADE_P95_MS = TARGET_FRAME_MS + 1;
 
-const WINDOW_FRAMES = 120;
+// Two active seconds on every display. Counting 120 frames made the same
+// decision in 0.83 s at 144 Hz and 4 s at 30 Hz. Ignore sub-ms rounding.
+const WINDOW_MS = 2_000;
 const GOOD_WINDOWS_BEFORE_UPGRADE = 4;
 const UPGRADE_COOLDOWN_MS = 10_000;
 
@@ -109,10 +111,11 @@ export type QualityReport = {
 
 export class QualityGovernor {
   #frames: number[] = [];
+  #windowMs = 0;
   #tier: Tier;
   #goodWindows = 0;
   #lastChange = 0;
-  #lastUpgradeAttempt = 0;
+  #cooldownMs = 0;
   #reason = 'initial';
   #onChange: (tier: Tier, reason: string) => void;
   #latest: QualityReport;
@@ -139,31 +142,38 @@ export class QualityGovernor {
     return this.#latest;
   }
 
-  /**
-   * Feed one frame's delta in milliseconds.
-   *
-   * Frames longer than 200ms are discarded rather than counted: a backgrounded
-   * tab, a garbage collection pause, or the browser's own compositor hitch is
-   * not the scene being too heavy, and reacting to one would downgrade a device
-   * that was doing fine.
-   */
-  sample(deltaMs: number): void {
-    if (deltaMs <= 0 || deltaMs > 200) return;
-    this.#frames.push(deltaMs);
-    if (this.#frames.length < WINDOW_FRAMES) return;
+  /** Drop partial evidence when the canvas pauses or stops rendering on demand. */
+  resetWindow(): void {
+    this.#frames.length = 0;
+    this.#windowMs = 0;
+    this.#goodWindows = 0;
+  }
 
-    const sorted = [...this.#frames].sort((a, b) => a - b);
+  /** Feed the real interval between active frames, in milliseconds. */
+  sample(deltaMs: number): void {
+    if (!Number.isFinite(deltaMs) || deltaMs <= 0) return;
+    if (deltaMs > 200) {
+      this.resetWindow();
+      return;
+    }
+    this.#frames.push(deltaMs);
+    this.#windowMs += deltaMs;
+    this.#cooldownMs = Math.max(0, this.#cooldownMs - deltaMs);
+    if (this.#windowMs < WINDOW_MS - 0.5) return;
+
+    const sorted = this.#frames.sort((a, b) => a - b);
     const p50 = percentile(sorted, 0.5);
     const p95 = percentile(sorted, 0.95);
-    const mean = sorted.reduce((a, b) => a + b, 0) / sorted.length;
+    const mean = this.#windowMs / sorted.length;
     this.#frames = [];
+    this.#windowMs = 0;
 
     this.#latest = {
       tier: this.#tier,
       p50,
       p95,
       fps: Math.round(1000 / Math.max(mean, 0.001)),
-      samples: WINDOW_FRAMES,
+      samples: sorted.length,
       changedAt: this.#lastChange || null,
       reason: this.#reason,
     };
@@ -176,13 +186,15 @@ export class QualityGovernor {
       return;
     }
 
-    if (p95 < UPGRADE_P95_MS && this.#tier < 3) {
+    // rAF measures delivery cadence, not spare GPU time. A fixed <12 ms
+    // threshold locked even a perfectly paced 60 Hz screen at its start tier.
+    // Probe the next tier only after consistent pacing at the observed cadence.
+    // The absolute caps prevent a stable 30/45 fps trace redefining the target.
+    const paced = p95 <= Math.min(UPGRADE_P95_MS, p50 * 1.2) && mean <= TARGET_FRAME_MS + 0.3;
+    if (paced && this.#tier < 3) {
       this.#goodWindows += 1;
-      const cooledDown = now - this.#lastUpgradeAttempt > UPGRADE_COOLDOWN_MS;
-      if (this.#goodWindows >= GOOD_WINDOWS_BEFORE_UPGRADE && cooledDown) {
-        this.#goodWindows = 0;
-        this.#lastUpgradeAttempt = now;
-        this.#set((this.#tier + 1) as Tier, `sustained headroom, p95 ${p95.toFixed(1)}ms`, now);
+      if (this.#goodWindows >= GOOD_WINDOWS_BEFORE_UPGRADE && this.#cooldownMs <= 0.5) {
+        this.#set((this.#tier + 1) as Tier, `stable pacing, p95 ${p95.toFixed(1)}ms`, now);
       }
       return;
     }
@@ -191,6 +203,8 @@ export class QualityGovernor {
   }
 
   #set(tier: Tier, reason: string, now: number): void {
+    this.#goodWindows = 0;
+    this.#cooldownMs = UPGRADE_COOLDOWN_MS;
     this.#tier = tier;
     this.#reason = reason;
     this.#lastChange = now;

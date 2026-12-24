@@ -36,10 +36,11 @@ import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 const DIST = resolve('dist');
-const HOME = resolve(DIST, 'index.html');
+// The entire station journey and its fast-lane contract moved together.
+const HOME = resolve(DIST, 'work', 'index.html');
 
 if (!existsSync(HOME)) {
-  console.error('station-check: dist/index.html not found — run `npm run build` first.');
+  console.error('station-check: dist/work/index.html not found — run `npm run build` first.');
   process.exit(1);
 }
 
@@ -323,7 +324,7 @@ if (!flat.includes(chips[0])) fail(`locked status chips are absent from the home
  * trace of the world: the station rail, the plate layer, the stage shell, or
  * the world's material tokens in that page's stylesheets. Scoping a check to
  * the route that owns a design is not loosening it — the design is still fully
- * asserted on `/` by the two sections above, and it is now asserted to be
+ * asserted on `/work/` by the two sections above, and it is now asserted to be
  * ABSENT everywhere else, which is strictly more than was checked before.
  */
 const WORLD_MARKERS = [
@@ -465,7 +466,8 @@ for (const page of pages) {
   scanned += 1;
 
   for (const marker of WORLD_MARKERS) {
-    if (marker.re.test(source)) fail(`${rel} carries ${marker.what} — the world belongs to / only`);
+    if (marker.re.test(source))
+      fail(`${rel} carries ${marker.what} — the station journey belongs to /work/ only`);
   }
 
   const route = routeOf(rel);
@@ -510,7 +512,7 @@ for (const route of declared.keys()) {
 /*
  * THE 3D BUNDLE BELONGS TO `/live/` AND NOWHERE ELSE.
  *
- * The home page is the fast lane. Its whole job is to be light: plates, real
+ * The work page is the fast lane. Its whole job is to be light: plates, real
  * HTML, and a few hundred bytes of inline script. `/live/` carries React, Three
  * and the station world — roughly 367KB gzipped. One `<script>` or one preload
  * hint pointing at that bundle from a static page would quietly move the entire

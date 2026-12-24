@@ -26,7 +26,16 @@ const read = (path) => readFileSync(join(DIST, path), 'utf8');
 
 /* --- 1. The live surface is reachable from the site ------------------ */
 
-const home = read('index.html');
+const entry = read('index.html');
+for (const href of ['/work/', '/cv/', '/live/']) {
+  check('entry links to ' + href, entry.includes(`href="${href}"`), 'missing direct HTML link');
+}
+check(
+  'entry includes the interactive scene',
+  entry.includes('<canvas') && /<script[^>]+src="\/_astro\//.test(entry),
+  'missing scene or module',
+);
+const home = read('work/index.html');
 check(
   'the home page links to the live surface',
   home.includes('href="/live/"'),

@@ -31,6 +31,7 @@ export function ogSlugFor(pathname: string): string {
 /** Fixed pages. Case-study cards are derived from the collection below. */
 const STATIC_CARDS: OgCard[] = [
   { slug: 'home', title: SITE.claim, chips: [...STATUS_CHIPS] },
+  { slug: 'work', title: SITE.claim, chips: [...STATUS_CHIPS] },
   {
     slug: 'systems',
     title: 'Three platforms, built and operated end to end',
