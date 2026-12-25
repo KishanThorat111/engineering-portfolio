@@ -78,7 +78,7 @@ export const architectureFragment =
   common +
   `
 varying vec3 n,tint,finish,world;
-uniform float optical,accent,recession,level;
+uniform float optical,accent,recession,level,ticket,changed;
 vec3 inspectLayer(vec3 c,vec3 eye,vec3 normal){
   float rim=pow(clamp(1.-abs(dot(eye,normal)),0.,1.),2.);
   vec3 metal=optical>1.5?vec3(.19,.64,.74):vec3(1.,.645,.35);
@@ -181,6 +181,19 @@ void main(){
      vec2 bracket=abs(p.xy);
      float scan=lineAt(max(bracket.x,bracket.y),2.6,.068)*step(1.49,min(bracket.x,bracket.y));
      finishTop+=warm*scan*.88*accent;
+     // Only a confirmed room transition drives this trace. Each step
+     // closes a third of the circuit. The moving front then settles.
+     if(ticket>0.){
+       float arc=fract(.25-theta/6.2831853);
+       float age=max(0., time-changed);
+       float end=(ticket-1.+smoothstep(0.,.72,age))/3.;
+       float path=step(arc,end);
+       float radius=abs(r-5.17);
+       float trail=exp(-12.*abs(arc-end))*(1.-smoothstep(.72,1.6,age));
+       vec3 lamp=mix(vec3(1.,.45,.13),vec3(1.,.90,.68),.33*(ticket-1.));
+       finishTop+=lamp*(path*(.92*lineAt(r,5.17,.1)+.44*exp(-3.6*radius))
+         +trail*1.3*exp(-1.6*radius)+scan*.45+exp(-abs(r-7.*min(age,2.))*3.)*.8);
+     }
    }
    c=mix(c,finishTop,focus);
  }

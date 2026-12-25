@@ -18,36 +18,89 @@ html[data-scene] .breakwater {
   inset: 0;
   width: 100%;
 }
+article:has(#pairing-preview[open]) :is(.impact, .evidence) {
+  display: none;
+}
 #pairing-slot {
+  padding: 0 0 0.9em;
+}
+#pairing-slot p,
+#pairing-slot a {
+  margin: 0;
+  line-height: 1.38;
+}
+#pairing-slot a {
+  margin-top: 0.65em;
+  color: #ffd2aa;
+  text-decoration-thickness: 1px;
+}
+#pairing-slot button {
+  padding: 0.58em 1.15em;
+  background: #ffd2aa;
+  color: #101921;
+  border-radius: 3em;
+  font: inherit;
+  font-weight: 560;
+  margin-top: 0.75em;
+}
+#pairing-slot button:hover {
+  background: #ffeada;
+}
+#pairing-slot button:disabled {
+  opacity: 0.65;
+}
+.pair-meta {
+  display: flex;
+  gap: 0.65em;
+  justify-content: space-between;
+  font-size: 0.92em;
+  line-height: 1.35;
+  color: #ffd2aa;
+}
+#pair-clock {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+#pair-connect {
   display: flex;
   align-items: center;
-  gap: 1.15em;
-  padding: 0 0 1.1em;
+  gap: 1.25em;
+  margin-top: 1em;
 }
-#pairing-slot p {
-  margin: 0 !important;
-}
-#pairing-slot .dock {
-  width: 5.8em;
-  height: 5.8em;
+#pair-code {
+  width: min(12em, 43%, 24svh);
+  height: auto;
   flex: none;
-  color: #f5c090;
-  background: radial-gradient(#ffd2a119, transparent 65%);
+  image-rendering: pixelated;
+  border-radius: 0.35em;
 }
-#pairing-slot .device {
-  fill: #0c1420;
-  stroke: #fff7ed;
+#pair-ticket {
+  display: grid;
+  justify-items: start;
+  margin-top: 1em;
+  padding: 0.24em 0 0.24em 1em;
+  border-left: 2px solid #f2b27a;
+  gap: 0.45em;
 }
-@media (prefers-reduced-motion: no-preference) {
-  #pairing-preview[open] .device {
-    animation: dock-in 0.45s cubic-bezier(0.25, 1, 0.28, 1);
-  }
-  @keyframes dock-in {
-    from {
-      transform: translate(-11px, 6px) rotate(-9deg);
-      opacity: 0;
-    }
-  }
+#pair-ref {
+  font:
+    0.88em ui-monospace,
+    monospace;
+  letter-spacing: 0.07em;
+}
+#pair-title {
+  font-size: 1.44em;
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+}
+#pair-phase {
+  color: #ffd2aa;
+}
+#inspection #pairing-slot .pair-note {
+  color: #c0c8d2;
+  font-size: 0.84em;
+  margin-top: 1.02em;
 }
 .scene-announcement {
   position: absolute;
@@ -450,9 +503,17 @@ html[data-scene] .breakwater {
     inset: 0;
     background: linear-gradient(#09121cf7 48%, transparent 66%);
   }
-  #pairing-slot .dock {
-    height: 4em;
-    width: 4em;
+  #pair-connect {
+    gap: 0.85em;
+  }
+  #pair-code {
+    width: min(42%, 22svh);
+  }
+  #pairing-slot {
+    font-size: 14px;
+  }
+  #pairing-slot button {
+    min-height: 44px;
   }
   #anchors button {
     width: 30px;

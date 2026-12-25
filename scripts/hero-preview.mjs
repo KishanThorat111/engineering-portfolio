@@ -25,7 +25,7 @@ const types = {
   '.xml': 'application/xml',
 };
 const cache = new Map();
-const server = createServer(async (req, res) => {
+export async function serveStatic(req, res) {
   try {
     const path = decodeURIComponent(new URL(req.url, 'http://127.0.0.1').pathname);
     let file = resolve(dir, '.' + path);
@@ -67,5 +67,9 @@ const server = createServer(async (req, res) => {
   } catch {
     res.writeHead(404).end('Not found');
   }
-});
-server.listen(4321, '127.0.0.1', () => console.log('Preview http://127.0.0.1:4321/'));
+}
+if (import.meta.main) {
+  createServer(serveStatic).listen(4321, '127.0.0.1', () =>
+    console.log('Preview http://127.0.0.1:4321/'),
+  );
+}

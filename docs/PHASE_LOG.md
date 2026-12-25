@@ -4884,3 +4884,46 @@ for desktop, 422,631 and 1,512,252 in portrait emulation. Each increased
 by 7,296 bytes from the Checkpoint 2 reference. No new streamed assets.
 These are local observations. No physical phone or production measurement,
 remote CI or deployment. Stopped for Checkpoint 3 visual review.
+
+## 25 Dec 2026 — Phase 1, Checkpoint 4 · Local paired-device demo
+
+Preserved the approved inspection in local commit `6a98bad` before starting.
+Moved pairing to Physical entry. Opening it on the loopback preview starts a
+ten-minute demonstration. The operator can report a light fault, urgent
+cleaning or a leaking tap. Each confirmed report, acknowledgement and
+resolution advances the copper inlay by one third. The same confirmation
+drives both screens. The ticket is synthetic and contains no hospital data.
+
+- Run `npm run build` then `node scripts/paired-preview.mjs`. Use
+  `http://127.0.0.1:4321/` on the desktop. The local Node gateway serves the
+  built site there. Only the operator files and operator socket are exposed
+  on the selected private IPv4 interface, restricted to its subnet. The
+  default interface is Wi-Fi. PAIR_INTERFACE may select another interface.
+  Without a matching adapter the local tab still works. Use trusted Wi-Fi
+  because this preview uses HTTP. A QR is a temporary operator credential.
+- `studio/pairing/runtime.mjs` uses Wrangler's installed Miniflare and workerd.
+  The Worker creates a SQLite Durable Object per room. Hibernatable sockets
+  carry separate role capabilities. A storage alarm closes sockets and
+  clears storage. Restarting the preview discards sessions. Local tooling
+  uses the installed ws package and npm's bundled qrcode-terminal encoder.
+  No package, release configuration or public service changed.
+- Creation is capped at ten sessions a minute. Each room admits three
+  connections per role, ten messages per role per ten seconds, twenty
+  tickets in total and one unresolved ticket at a time. Messages have a
+  192-byte ceiling at the gateway. SQLite records operation IDs for retries.
+  The operator secret travels in the link fragment, then the WebSocket
+  handshake. The operator page removes the fragment from the address bar.
+- `node scripts/pairing-test.mjs` exercised separate rooms, role rejection,
+  bad packets, replay before and after resolution, rate limits, reconnect,
+  alarm closure and refused expired credentials in local workerd.
+  `node scripts/paired-browser.mjs` used Python OpenCV to read the rendered
+  QR in memory. A second Chrome context connected through the LAN address.
+  Both screens agreed on ticket IDs and transitions. Direct tab, lost
+  network, reload, a forced Worker 503, retry and continued inspection passed.
+  No physical iPhone or traffic from another computer was tested.
+- Local `npm run verify`, the ten quality timing checks and the hero browser
+  suite passed. Chrome on the RTX 5060 Laptop GPU measured 60.0 draw frames/s
+  with a 16.8 ms p95 interval over a 4.2-second ticket cycle at 3840 × 2160
+  after the governor settled. A first run immediately after capturing the
+  QR and opening the second browser context used 2732 × 1537 at 60.0 fps.
+  No remote CI, push or deployment. Awaiting hands-on pairing review.

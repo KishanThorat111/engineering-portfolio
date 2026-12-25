@@ -1,5 +1,5 @@
 /**
- * Run `node scripts/hero-verify.mjs` against the local production preview.
+ * Run `node scripts/hero-verify.mjs` against scripts/paired-preview.mjs.
  * One fresh Chrome context per scenario. No server, browser download or deployment.
  */
 import assert from 'node:assert/strict';
@@ -228,13 +228,22 @@ async function visitLayers(page, name, result) {
     await proof.locator('summary').click();
     await proof.locator('a[href="/systems/hospital-operations/"]').waitFor();
     assert.match(await proof.innerText(), /Production evidence/);
-    if (i === 1) {
-      await page.locator('#pairing-preview summary').click();
+    if (i === 0) {
+      await page.locator('[data-page="0"] #pairing-preview summary').click();
       await page.locator('#pairing-slot').waitFor();
-      assert.equal(await page.locator('#pairing-slot :is(canvas,img,iframe,form)').count(), 0);
+      await page.locator('#pair-tab[href]').waitFor();
+      assert.equal(
+        await page.locator('#pair-label').innerText(),
+        'Live local Worker / Durable Object session',
+      );
+      assert.equal(await page.locator('#pairing-slot :is(iframe,form)').count(), 0);
       await page.locator('.evidence[open]').waitFor({ state: 'hidden' });
       await page.waitForTimeout(490);
-      await shot(page, name + '-preview');
+      await page.screenshot({
+        path: output + '/' + name + '-preview.png',
+        mask: [page.locator('#pair-code')],
+        maskColor: '#eee',
+      });
     }
     if (i === 3) assert.match(await proof.innerText(), /unreleased/);
     assert.equal((await page.evaluate(snapshot)).overflow, 0);

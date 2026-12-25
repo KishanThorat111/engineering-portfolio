@@ -126,6 +126,23 @@ function register(model: Group) {
 export function mount() {
   const canvas = document.querySelector<HTMLCanvasElement>('#world')!;
   const control = document.querySelector<HTMLButtonElement>('#inspect')!;
+  const pairing = document.querySelector<HTMLDetailsElement>('#pairing-preview')!;
+  // Keep the local demo out of the critical path and the public site.
+  let installed = false;
+  pairing.addEventListener('toggle', async () => {
+    if (!pairing.open || installed || location.origin !== 'http://127.0.0.1:4321') return;
+    installed = true;
+    const status = document.getElementById('pair-status')!;
+    status.textContent = 'Starting local demo…';
+    try {
+      const modulePath = '/pair/client.js';
+      const client = await import(/* @vite-ignore */ modulePath);
+      client.startDesktop();
+    } catch {
+      installed = false;
+      status.textContent = 'Local Worker unavailable. Reopen pairing when the preview is running.';
+    }
+  });
   function fallback() {
     if (canvas.dataset.state === 'fallback') return;
     canvas.dataset.state = 'fallback';
@@ -204,6 +221,8 @@ async function boot(
     reference: { value: basis },
     cameraMatrixWorldForSky: { value: camera.matrixWorld },
     time: { value: 0 },
+    ticket: { value: 0 },
+    changed: { value: -10 },
     viewport: { value: viewport },
     portrait: { value: Number(portrait) },
     opening: { value: 0 },
@@ -276,6 +295,16 @@ async function boot(
   const events = { passive: true, signal };
   const pose = { open: 0 };
   let wake = () => {};
+  window.addEventListener(
+    'pair-state',
+    (event) => {
+      const phase = (event as CustomEvent<string>).detail;
+      uniforms.ticket.value = ['', 'reported', 'acknowledged', 'resolved'].indexOf(phase);
+      uniforms.changed.value = reduced.matches ? -10 : uniforms.time.value;
+      wake();
+    },
+    events,
+  );
   let revision = 0;
   function replace(tex: Texture<HTMLImageElement>) {
     const old = uniforms.atlas.value;

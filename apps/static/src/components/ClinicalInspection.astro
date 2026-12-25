@@ -107,7 +107,7 @@ const ordinal = (i: number) => String(i + 1).padStart(2, '0');
               Read the case study <span aria-hidden="true">↗</span>
             </a>
           </details>
-          {i === 1 && (
+          {i === 0 && (
             <details id="pairing-preview" name="inspection-evidence">
               <summary>
                 <svg viewBox="0 0 56 40" aria-hidden="true">
@@ -116,21 +116,35 @@ const ordinal = (i: number) => String(i + 1).padStart(2, '0');
                   <path d="M9 32h2M27 13v-2h3m10 0h3v2m0 7v2h-3m-10 0h-3v-2" />
                 </svg>
                 <span>
-                  QR phone pairing<small>Local interaction · Preview</small>
+                  QR phone pairing<small id="pair-label">Local demonstration</small>
                 </span>
               </summary>
               <div id="pairing-slot">
-                <svg class="dock" viewBox="0 0 88 88" aria-hidden="true">
-                  <path d="M3 22V5h17M68 5h17v17m0 44v17H68M20 83H3V66" />
-                  <g class="device">
-                    <rect x="28" y="14" width="32" height="60" rx="6" />
-                    <path d="M40 20h8M40 68h8M34 42v-6h6m8 0h6v6m0 5v6h-6m-8 0h-6v-6" />
-                  </g>
-                </svg>
-                <p>
-                  Phone pairing will open here in the next demo. This preview creates no session and
-                  sends no data.
-                </p>
+                <div class="pair-meta">
+                  <span id="pair-status" role="status">
+                    Open the local preview to pair a device.
+                  </span>
+                  <span id="pair-clock" />
+                </div>
+                <div id="pair-connect" hidden>
+                  <canvas id="pair-code" aria-hidden="true" hidden />
+                  <div>
+                    <p id="pair-hint" />
+                    <a id="pair-tab">Open operator view in new tab ↗</a>
+                  </div>
+                </div>
+                <div id="pair-ticket" role="status" hidden>
+                  <span id="pair-ref" />
+                  <strong id="pair-title" />
+                  <span id="pair-phase" />
+                </div>
+                <button id="pair-next" type="button" hidden>
+                  Acknowledge
+                </button>
+                <button id="pair-retry" type="button" hidden>
+                  Try again
+                </button>
+                <p class="pair-note">Demo only · No hospital data</p>
               </div>
             </details>
           )}

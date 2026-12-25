@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex,nofollow" />
+    <title>Operator · Clinical Operations demo</title>
+    <link rel="stylesheet" href="/pair/operator.css" />
+    <script type="module" src="/pair/client.js"></script>
+  </head>
+  <body>
+    <main id="operator">
+      <header>
+        <svg viewBox="0 0 48 48" aria-hidden="true">
+          <path d="M5 17V5h12m14 0h12v12m0 14v12H31m-14 0H5V31" />
+          <path d="M21 13h6v8h8v6h-8v8h-6v-8h-8v-6h8z" />
+        </svg>
+        <span>01 &nbsp; / &nbsp; Clinical Operations<br /><b>Operator view</b></span>
+        <span id="pair-clock"></span>
+      </header>
+      <h1>Report an issue</h1>
+      <p>Choose a demo request and follow the response on both screens.</p>
+      <div id="pair-status" role="status">Connecting…</div>
+      <section id="pair-ticket" role="status" hidden>
+        <span id="pair-ref"></span>
+        <strong id="pair-title"></strong>
+        <span id="pair-phase"></span>
+        <ol aria-hidden="true">
+          <li>Reported</li>
+          <li>Acknowledged</li>
+          <li>Resolved</li>
+        </ol>
+      </section>
+      <div id="actions">
+        <button data-action="light" disabled>
+          <svg viewBox="0 0 32 32" aria-hidden="true">
+            <path
+              d="M12 22c0-5-5-5-5-11a9 9 0 0 1 18 0c0 6-5 6-5 11zM13 26h6m-5 3h4M16 22v-8l-3-3m3 3 3-3"
+            />
+          </svg>
+          Report a faulty ward light
+        </button>
+        <button data-action="clean" disabled>
+          <svg viewBox="0 0 32 32" aria-hidden="true">
+            <path
+              d="M13 3Q13 14 3 15q10 1 10 13 0-12 10-13Q13 14 13 3ZM24 2v8m-4-4h8m-4 15v8m-4-4h8"
+            />
+          </svg>
+          Request urgent cleaning
+        </button>
+        <button data-action="tap" disabled>
+          <svg viewBox="0 0 32 32" aria-hidden="true">
+            <path d="M2 10h14q11 0 11 8h-7q0-2-5-2H2m8-6V5m-5 0h10m9 16q-6 8 0 8t0-8Z" />
+          </svg>
+          Report a leaking tap
+        </button>
+      </div>
+      <button id="pair-retry" hidden>Reconnect</button>
+      <footer>
+        <span id="pair-label">Local demonstration</span>
+        <p>Demo only · No hospital data</p>
+      </footer>
+    </main>
+  </body>
+</html>
