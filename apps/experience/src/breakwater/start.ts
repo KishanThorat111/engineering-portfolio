@@ -138,6 +138,7 @@ export function mount() {
       const modulePath = '/pair/client.js';
       const client = await import(/* @vite-ignore */ modulePath);
       client.startDesktop();
+      document.getElementById('pair-alternative')!.hidden = true;
     } catch {
       installed = false;
       status.textContent = 'Local Worker unavailable. Reopen pairing when the preview is running.';

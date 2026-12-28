@@ -539,7 +539,7 @@ export const COPY = {
 
   /* --- S15: the working drawing — the public /live/ ------------------ */
   drawing: {
-    pageTitle: 'Live system',
+    pageTitle: 'System demo',
     headline: 'You are inside a real system.',
     headlineRecorded: 'A real system, as it answered.',
     project: 'Demo plane',
@@ -666,7 +666,7 @@ export const COPY = {
         'Five demonstrations replayed from exchanges the system really produced, and three ' +
         'investigations of defects it really had. No control plane is running behind this ' +
         'page, so nothing here is live, and nothing is attributed to you.',
-      provenance: ['Recorded from the real system', 're-verified by CI on every push', 'source'],
+      provenance: ['Recorded from the real system', 'replay checks in CI', 'source'],
       loaded: 'Recorded set loaded',
       captured: 'captured',
       statusLine: 'Recorded set. Exchanges captured from real runs; none of them are yours.',
@@ -677,7 +677,7 @@ export const COPY = {
       repoLabel: 'Repository',
       ciLabel: 'Verifying workflow',
       verified: 'Verified',
-      verifiedValue: 'Re-captured against real PostgreSQL and Redis by CI on every push',
+      verifiedValue: 'CI compares recorded behaviour against runs with PostgreSQL and Redis',
       commitLabel: 'Commit',
     },
     sets: {
@@ -835,7 +835,7 @@ export const COPY = {
         when: '17–18 August 2026',
         context:
           'A historical incident on the earlier 3D surface, now preserved at /live/archive/. ' +
-          'The current /live/ does not have it; the policy it receives is checked on every push.',
+          'The current /live/ does not have it; CI checks the policy it receives.',
         lanes: ['Cloudflare', 'Browser', 'Control plane'],
         lanesShort: ['Edge', 'Browser', 'API'],
         steps: [
@@ -935,7 +935,7 @@ export const COPY = {
         when: '17 August 2026',
         context:
           'A historical incident in the control plane’s deploy workflow. No control plane is ' +
-          'deployed today; the workflow and its guard remain, and are checked on every push.',
+          'deployed today; CI still checks the workflow and its guard.',
         lanes: ['Runner', 'bash -s on the VM', 'api container'],
         lanesShort: ['Runner', 'bash -s', 'api'],
         steps: [

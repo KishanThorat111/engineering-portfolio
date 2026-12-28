@@ -11,7 +11,7 @@ stack:
   - 'Cloudflare R2'
   - 'Docker Compose / Caddy'
   - 'Astro'
-problem: 'Real money moved through code I wrote, so a double-fired payment had to be a non-event.'
+problem: 'The browser and the payment gateway could confirm the same subscription twice.'
 summary: >-
   A multi-tenant platform where restaurants publish a menu customers reach by scanning a QR
   code, backed by subscription billing I built: Razorpay subscriptions and UPI payment links, a
@@ -47,7 +47,7 @@ limitations:
       Missed ticks are not backfilled either — a deploy landing on the hour delays that tick to
       the next one (as of Jul 2026).
     addressedBy: >-
-      Correct at the single replica it actually runs on, and recorded as the boundary that has
+      Designed for a single replica and recorded as the boundary that has
       to be crossed before a second one exists rather than discovered at the time.
     source:
       document: 'KB:MENU'
@@ -74,7 +74,7 @@ metrics:
       ref: '§9.2 — effectivePlan() grants STANDARD-level access during TRIAL'
 
 takeaways:
-  - 'Payments engineering where the money was real and the failure modes were mine'
+  - 'A shared activation path for browser callbacks and payment webhooks'
   - 'Privacy chosen by design, not bolted on after a policy review'
   - 'Monolith discipline: one process, one database, boundaries by structure'
 

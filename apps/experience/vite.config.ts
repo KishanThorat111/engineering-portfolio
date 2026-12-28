@@ -176,27 +176,30 @@ const SHEET_PAGES = [
   {
     path: 'isolation',
     title: 'Isolation',
-    description: 'Try to read another tenant’s record and watch two independent layers refuse it.',
+    description:
+      'Recorded demonstration of a cross-tenant read refused by application and database policies.',
   },
   {
     path: 'limits',
     title: 'Rate limits',
-    description: 'Send twenty requests and watch the limiter shed the ones past its limit.',
+    description: 'Recorded demonstration of a burst of requests reaching the rate limit.',
   },
   {
     path: 'payments',
     title: 'Payments',
-    description: 'Send one payment twice at once and watch exactly one take effect.',
+    description:
+      'Recorded demonstration of a repeated confirmation activating a subscription once.',
   },
   {
     path: 'fraud',
     title: 'Duplicate evidence',
-    description: 'Submit the same photo twice and watch the fingerprints collide.',
+    description: 'Recorded demonstration of a duplicate photo detected by its fingerprint.',
   },
   {
     path: 'ai',
     title: 'AI routing',
-    description: 'Ask a question SQL can answer at zero cost, then one that is charged.',
+    description:
+      'Recorded demonstration of a local SQL answer and a request routed to a language model.',
   },
   // S16: the three investigations are pages too, so each can be linked to directly.
   {
@@ -250,7 +253,7 @@ function emitStationPages() {
         writePage(
           resolve(outDir, 'index.html'),
           resolve(outDir, sheet.path),
-          `${sheet.title} — live system`,
+          `${sheet.title} — ${sheet.path.startsWith('b-') ? 'investigation' : 'recorded demonstration'}`,
           sheet.description,
           `/live/${sheet.path}/`,
         );
@@ -260,7 +263,7 @@ function emitStationPages() {
           resolve(outDir, 'archive', 'index.html'),
           resolve(outDir, 'archive', station.path),
           `${station.title} — archive`,
-          station.description,
+          'Archived presentation with recorded demonstration data. ' + station.title + '.',
           `/live/archive/${station.path}/`,
         );
       }

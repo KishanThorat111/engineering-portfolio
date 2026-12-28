@@ -1,6 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import { SITE } from '../config/site';
+import { CHAPTERS } from '../config/work';
 import { personSchema } from '../lib/structured-data';
 import JsonLd from '../components/JsonLd.astro';
 import '../styles/fonts.css';
@@ -9,11 +10,6 @@ import '../styles/inspection.css';
 import ClinicalInspection from '../components/ClinicalInspection.astro';
 
 const systems = (await getCollection('systems')).sort((a, b) => a.data.order - b.data.order);
-const chapters: Record<string, string> = {
-  'hospital-operations': 'Clinical Operations',
-  'menu-platform': 'Digital Menu',
-  'electrical-platform': 'Electrical Maintenance',
-};
 const title = SITE.name + ' — ' + SITE.role;
 const origin = Astro.site!;
 const arrow = 'M5 12h14m-6-6 6 6-6 6';
@@ -42,7 +38,14 @@ const arrow = 'M5 12h14m-6-6 6 6-6 6';
     <meta property="og:title" content={title} />
     <meta property="og:description" content={SITE.subline} />
     <meta property="og:image" content={new URL('/og/home.png', origin).href} />
+    <meta property="og:locale" content="en_GB" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={title} />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={SITE.subline} />
+    <meta name="twitter:image" content={new URL('/og/home.png', origin).href} />
     <JsonLd data={personSchema(origin)} />
     <noscript>
       <style is:inline>
@@ -73,7 +76,7 @@ const arrow = 'M5 12h14m-6-6 6 6-6 6';
           <nav aria-label="Main">
             <a href="/work/">Work</a>
             <a href="/about/">About</a>
-            <a href="/live/" class="demo">System demo</a>
+            <a href="/live/" class="demo">Recorded demo</a>
             <a class="contact" href={'mailto:' + SITE.email}
               >Get in touch
               <svg viewBox="0 0 24 24" aria-hidden="true"
@@ -117,14 +120,14 @@ const arrow = 'M5 12h14m-6-6 6 6-6 6';
                   aria-label={
                     String(i + 1).padStart(2, '0') +
                     ' ' +
-                    (chapters[id] ?? data.title) +
+                    (CHAPTERS[id] ?? data.title) +
                     ' — ' +
                     data.title
                   }
                 >
                   <>
                     <span>{String(i + 1).padStart(2, '0')}</span>
-                    <b>{chapters[id] ?? data.title}</b>
+                    <b>{CHAPTERS[id] ?? data.title}</b>
                   </>
                 </a>
               ))

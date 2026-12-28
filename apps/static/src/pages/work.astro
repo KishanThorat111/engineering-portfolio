@@ -1,589 +1,367 @@
 ---
-/**
- * Home.
- *
- * WHY THIS PAGE LOOKS NOTHING LIKE IT DID
- *
- * Every section on this page used to be the same object: `.band` > `.container`
- * > `SectionHeader` > a grid > a link. Six of them in a row. The content
- * differed and the composition never did, so the page read as one component
- * repeated until it ran out of data — which is the definition of a template,
- * and no amount of colour or spacing work fixes it.
- *
- * Each section now has a shape that belongs to its content, hung off one
- * continuous spine (the indexed rule in the left margin, `.section` in
- * global.css):
- *
- *   —   opening      asymmetric, display type beside the live estate diagram
- *   —   rail         a full-bleed instrument strip of dated evidence
- *   01  live plane   an inset well containing a genuinely running system
- *   02  estate       a ledger of large numbered rows, not a card grid
- *   03  post         one editorial statement at pull-quote scale
- *   04  practice     a numbered manifest in type, no boxes at all
- *   05  closing      a single sentence at display size
- *
- * The collection-driven sections still render nothing while their collections
- * are empty (constitution rule 9), so content lights them up rather than edits
- * here.
- */
-/*
- * THE WORLD'S STYLESHEET IS IMPORTED HERE, NOT IN THE LAYOUT.
- *
- * `stations.css` carries the world's material tokens — `--structure`,
- * `--ember`, `--plate-scrim`, `--plate-edge` — and the station shell. It was
- * imported by `BaseLayout`, which made it part of the stylesheet every route
- * loads: the CV and every case study downloaded and applied a design system
- * they never render. Astro bundles a page's frontmatter imports into that
- * page's own CSS, so importing it here confines it to `/`.
- *
- * It cannot be made conditional inside the layout. A bare `import` in
- * frontmatter runs whatever a prop says, so the flag would have hidden the rail
- * while still shipping its stylesheet — home-only in appearance and site-wide
- * in bytes.
- */
-import '../styles/stations.css';
 import { getCollection } from 'astro:content';
-import BaseLayout from '../layouts/BaseLayout.astro';
-import LiveEstatePanel from '../components/LiveEstatePanel.astro';
-import SystemField from '../components/SystemField.astro';
-import StationEnter from '../components/StationEnter.astro';
-import StationJourney from '../components/StationJourney.astro';
-import StationRail from '../components/StationRail.astro';
+import JsonLd from '../components/JsonLd.astro';
 import { SITE, STATUS_CHIPS } from '../config/site';
-import { PILLARS } from '../config/pillars';
+import { CHAPTERS, RECORDINGS, WORK } from '../config/work';
+import { STATIONS, plateSources } from '../config/visual-world';
 import { STATUS_LABELS } from '../schemas/constitution';
+import { ogSlugFor } from '../lib/og-cards';
+import { personSchema } from '../lib/structured-data';
+import '../styles/fonts.css';
+import '../styles/work.css';
 
-const chips = (await getCollection('evidenceChips')).sort((a, b) => a.data.order - b.data.order);
+const origin = Astro.site!;
+const canonical = new URL('/work/', origin).href;
+const image = new URL('/og/' + ogSlugFor('/work/') + '.png', origin).href;
 const systems = (await getCollection('systems')).sort((a, b) => a.data.order - b.data.order);
-const roles = (await getCollection('experience')).sort((a, b) => a.data.order - b.data.order);
-
-/** The current role snapshot is the most recent entry — blueprint §2 section 4. */
-const currentRole = roles[0];
-
-/*
- * Counted at build time from the repository, never asserted. These are the
- * figures station 01's metrics row carries in place of the reference's
- * invented throughput and uptime.
- */
-const decisions = await getCollection('decisions');
-const lessons = await getCollection('lessons');
-const stationCounts = {
-  systems: systems.length,
-  decisions: decisions.length,
-  /* Integration tests under services/api/test/integration, as of Aug 2026. */
-  tests: 14,
-  lessons: lessons.length,
-  evidence: chips.length,
+const cases = systems.map(({ id, data }, i) => ({
+  id,
+  data,
+  name: CHAPTERS[id] ?? data.title,
+  number: String(i + 1).padStart(2, '0'),
+  path: '/systems/' + id + '/',
+  status: STATUS_LABELS[data.status].label,
+}));
+const study = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: WORK.title,
+  url: canonical,
+  description: WORK.description,
+  author: { '@id': personSchema(origin)['@id'] },
+  mainEntity: {
+    '@type': 'ItemList',
+    itemListElement: cases.map(({ data, path }, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name: data.title,
+      url: new URL(path, origin).href,
+    })),
+  },
 };
-
-const title = `${SITE.name} — ${SITE.role}`;
-
-/** Blueprint §6: stagger entrances by no more than 60ms. */
-const stagger = (index: number) => `--reveal-delay: ${Math.min(index * 60, 240)}ms`;
-
-/** Ledger rows are numbered from one, in the margin, in mono. */
-const ordinal = (index: number) => String(index + 1).padStart(2, '0');
+const notes = [
+  { label: 'Inspect the clinical model', href: '/' },
+  { label: 'Compare platform limitations', href: '/systems/' },
+  { label: 'Inside the hospital API', href: '/systems/hospital-operations/#architecture' },
+  { label: 'Workflows on self-hosted n8n', href: '/experience/#role-vedha-it-solutions' },
+  { label: 'Decisions and mistakes', href: '/engineering/' },
+];
+// Keep the ten illustrations attached to their own numbered entries.
+// The index is also the keyboard and no-script route to the recordings.
+const catalogue = [notes, RECORDINGS].map((list, g) =>
+  list.map((item, i) => {
+    const station = STATIONS[g * notes.length + i]!;
+    const sources = plateSources(station.id);
+    return { ...item, station, sources, src: sources.webp.split(' ')[0]! };
+  }),
+);
+const arrow = 'M5 19 19 5M6 5h13v13';
 ---
 
-<BaseLayout title={title} description={SITE.subline}>
-  {
-    /*
-      NO NAV SLOT, DELIBERATELY — the home page takes the site's own header.
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{WORK.title}</title>
+    <meta name="description" content={WORK.description} />
+    <meta name="theme-color" content="#09141d" />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      href="/fonts/inter-latin-wght-normal.woff2"
+      crossorigin
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:locale" content="en_GB" />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:title" content={WORK.title} />
+    <meta property="og:description" content={WORK.description} />
+    <meta property="og:image" content={image} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content={'Selected engineering work by ' + SITE.name + ' with the clinical pavilion cutaway'}
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={WORK.title} />
+    <meta name="twitter:description" content={WORK.description} />
+    <meta name="twitter:image" content={image} />
+    <JsonLd data={personSchema(origin)} />
+    <JsonLd data={study} />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to work</a>
+    <header>
+      <a class="mark" href="/" aria-label={SITE.name + ' home'}>
+        <svg viewBox="0 0 62 38" fill="currentColor" aria-hidden="true">
+          <path d="M2 2h6v34H2zM10 19 25 2h7L17 19l16 17h-8zM35 2h25v6H48v28h-6V8H30z"></path>
+          <path fill="#edb286" d="M53 30h6v6h-6z"></path>
+        </svg>
+      </a>
+      <nav aria-label="Main">
+        <a href="/work/" aria-current="page">Work</a>
+        <a href="/about/">About</a>
+        <a class="demo" href="/live/">Recorded demo</a>
+        <a class="contact" href={'mailto:' + SITE.email}
+          >Get in touch <svg aria-hidden="true" viewBox="0 0 24 24"><path d={arrow}></path></svg></a
+        >
+      </nav>
+    </header>
+    <main id="main">
+      <section id="enter" aria-labelledby="claim">
+        <div class="hero">
+          <div class="intro">
+            <p class="eyebrow">{SITE.name} <span>/</span> Selected work</p>
+            <h1 id="claim">
+              I design, build, <br />and operate <br /><em>production systems.</em>
+            </h1>
+            <p class="summary">{SITE.subline}</p>
+            <div class="actions">
+              <a class="primary" href="#systems"
+                >Case studies <svg viewBox="0 0 24 24" aria-hidden="true"
+                  ><path d="M12 4v16m-7-7 7 7 7-7"></path></svg
+                ></a
+              >
+              <a href="/cv/"
+                >View CV <svg viewBox="0 0 24 24" aria-hidden="true"><path d={arrow}></path></svg
+                ></a
+              >
+            </div>
+          </div>
+          <a
+            class="section-model"
+            href="/"
+            aria-label="Inspect model · Clinical Operations · Local interaction"
+          >
+            <img
+              src="/breakwater/section-bake.webp"
+              width="1024"
+              height="1024"
+              fetchpriority="high"
+              alt="Clinical pavilion cut away to reveal the isolation ring"
+            />
+            <span class="caption"
+              ><small>Local interaction</small>Inspect model <svg
+                viewBox="0 0 24 24"
+                aria-hidden="true"><path d={arrow}></path></svg
+              ></span
+            >
+          </a>
+        </div>
+        {
+          ['enter__chips', 'enterM__chips'].map((c) => (
+            <ul class={c}>
+              {STATUS_CHIPS.map((chip) => (
+                <li>{chip}</li>
+              ))}
+            </ul>
+          ))
+        }
+      </section>
 
-      It used to hand the layout a station rail: a ten-stop index of the frames
-      below it, with a liveness pill where the site's navigation should be. That
-      made the home page the one route on the site a visitor could not navigate
-      FROM. The rail named the ten scenes of this page and nothing else — no
-      Systems, no Engineering, no CV, no Contact — so arriving at the front door
-      left you with a table of contents for one room.
+      <section id="systems" aria-labelledby="selected">
+        <div class="heading">
+          <h2 id="selected">Selected systems</h2>
+          <p class="eyebrow">Status <span>/</span> Dec 2026</p>
+        </div>
+        {
+          cases.map(({ id, data, name, number, path, status }) => (
+            <article id={id} aria-labelledby={'system-' + number}>
+              <div class="case-name">
+                <span class="index">{number}</span>
+                <div>
+                  <h3 id={'system-' + number}>
+                    <a href={path}>{name}</a>
+                  </h3>
+                  <p class="status">{status}</p>
+                  <p class="qualifier">{data.statusDetail}</p>
+                </div>
+              </div>
+              <div class="story">
+                {id === 'hospital-operations' && (
+                  <>
+                    {/* CV · KLE contract, Oct 2026. KB:WTMS §14, then the CV's later test evidence. */}
+                    <p>
+                      I built the hospital’s QR housekeeping platform. When the dashboard ran out of
+                      memory, I moved report aggregation into PostgreSQL.
+                    </p>
+                    <details>
+                      <summary>How I fixed a dashboard crash</summary>
+                      <p class="source">Production evidence · Oct 2026</p>
+                      <p>
+                        Five simultaneous dashboard sessions crashed a 400 MB container. After the
+                        fix, the same workload used <strong>73 MiB</strong>.
+                      </p>
+                      <p>
+                        The platform launched without an automated suite. By October 2026, tests
+                        covered roles and isolation between hospitals. As of December 2026, the
+                        offline phone outbox was still unreleased.
+                      </p>
+                      <a href="/experience/#role-kle-belagavi">Read the contract record ↗</a>
+                    </details>
+                  </>
+                )}
+                {id === 'menu-platform' && (
+                  <>
+                    {/* KB:MENU §§3.4, 8.5 and 15. */}
+                    <p>
+                      I built QR menus and subscription billing. A closed browser could lose a
+                      payment confirmation. A delayed webhook could deliver it twice.
+                    </p>
+                    <details>
+                      <summary>How I handled duplicate confirmations</summary>
+                      <p class="source">Implementation record · Jul 2026</p>
+                      <p>
+                        The browser callback and Razorpay webhook both reach the same activation
+                        function. It checks the payment in a transaction and skips activation when
+                        the capture is already recorded.
+                      </p>
+                      <p>
+                        The billing scheduler ran inside the process. A second replica would have
+                        run the same jobs again.
+                      </p>
+                      <a href={path + '#decisions'}>Read the activation decision ↗</a>
+                    </details>
+                  </>
+                )}
+                {id === 'electrical-platform' && (
+                  <>
+                    {/* CV · November audit. KB:ELES §12. */}
+                    <p>
+                      I built a fault reporting and inspection platform for facilities teams. A
+                      restore drill exposed how a permissions failure could disrupt both backups and
+                      image uploads.
+                    </p>
+                    <details>
+                      <summary>Why passing tests didn’t settle readiness</summary>
+                      <p class="source">Pre-launch audit · Nov 2026</p>
+                      <p>
+                        The audit recorded <strong>{data.metrics[0]!.value} API tests</strong> and{' '}
+                        <strong>{data.metrics[1]!.value} browser tests</strong> passing. Those
+                        results describe the test environment. The platform has no production
+                        history.
+                      </p>
+                      <p>
+                        Sharing storage credentials made offsite backups simpler to set up. It also
+                        meant losing access to image storage could take the backup path down with
+                        it.
+                      </p>
+                      <a href={path + '#decisions'}>Read the storage decision ↗</a>
+                    </details>
+                  </>
+                )}
+              </div>
+              <a class="case-link" href={path} aria-label={'Case study · ' + name}>
+                Case study{' '}
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d={arrow} />
+                </svg>
+              </a>
+            </article>
+          ))
+        }
+      </section>
 
-      Supplying nothing takes the layout's fallback, which is the ordinary
-      `Header` every other route has always used, and with it the footer the
-      page already carried. The layout still never imports the rail; the slot
-      being empty is what selects the default.
+      <section class="automation" id="automation" aria-labelledby="automation-label">
+        <div>
+          <p class="eyebrow">Production evidence <span>/</span> Nov 2026</p>
+          <h2 id="automation-label">AI &amp; automation</h2>
+        </div>
+        <div>
+          <p>
+            I ran self-hosted n8n in queue mode with Redis on Azure. I built WhatsApp support bots,
+            booking workflows and CV screening, and automated the setup of each subscriber’s
+            database, cloud resources and workflow.
+          </p>
+          <a href="/experience/#role-vedha-it-solutions">View engineering role ↗</a>
+        </div>
+      </section>
 
-      The station index is not lost. Each stage keeps its own anchor, the live
-      plane keeps its call to action, and station 10 draws the whole journey as
-      a map.
-    */
-  }
-  {
-    /* ── OPENING ─────────────────────────────────────────────────────────
-      Asymmetric and full-bleed. The claim takes the display tier and the
-      estate sits beside it, so the assertion and the evidence for it arrive
-      in the same screen rather than the evidence waiting below the fold. */
-  }
-  <StationEnter counts={stationCounts} />
-  <StationJourney
-    systems={systems}
-    chips={chips}
-    lessons={lessons}
-    decisions={decisions}
-    experience={roles}
-    counts={stationCounts}
-  />
-  <StationRail />
+      <div class="catalogue">
+        {
+          catalogue.map((rows, g) => (
+            <section id={g ? 'recordings' : 'notes'} aria-labelledby={'reading-' + g}>
+              <h2 id={'reading-' + g}>{g ? 'Recorded demonstrations' : 'Engineering notes'}</h2>
+              <p>
+                {g ? (
+                  <>
+                    {WORK.replay}{' '}
+                    <a href={SITE.repo + '/actions/workflows/ci.yml'}>See the CI replay checks ↗</a>
+                  </>
+                ) : (
+                  'Inspect the model, follow an implementation or read the decisions behind the work.'
+                )}
+              </p>
+              <ul>
+                {rows.map(({ label, href, station, sources, src }) => (
+                  <li data-station={station.id}>
+                    <a href={href}>
+                      <picture>
+                        <source type="image/avif" srcset={sources.avif} sizes="96px" />
+                        <img
+                          src={src}
+                          srcset={sources.webp}
+                          sizes="96px"
+                          loading="lazy"
+                          decoding="async"
+                          width="96"
+                          height="64"
+                          alt=""
+                        />
+                      </picture>
+                      {label}
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d={arrow} />
+                      </svg>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))
+        }
+      </div>
+    </main>
 
-  <script>
-    /*
-     * THE WORLD'S CLIENT CODE, ON THE WORLD'S PAGE.
-     *
-     * `initVisualWorld` drives the plate parallax; `initLiveness` makes ONE
-     * request to /health and writes the result to <html data-liveness>, which
-     * every instrument on this page reads so that four readouts of one fact
-     * cannot disagree.
-     *
-     * Both were in `BaseLayout` and therefore ran on the CV, on /about and on
-     * every case study — a parallax driver with no plates to drive, and a
-     * liveness probe on pages that display no liveness. Astro bundles a page's
-     * own `<script>` into that page, so this is the whole of the world's
-     * JavaScript and it exists only at `/`.
-     *
-     * Deferred as a module, so it never blocks first paint. The page is complete
-     * without it: no plate carries readable content, every station is laid out
-     * by CSS, and the liveness readouts render their honest unmeasured state
-     * from the server.
-     */
-    import { initVisualWorld } from '../scripts/visual-world';
-    import { initLiveness } from '../scripts/liveness';
-    initVisualWorld();
-    initLiveness();
-  </script>
-
-  {
-    /*
-      The arrival choreography and the pointer light, as their own module so
-      each inline script stays under the size at which the build would split it
-      into a separate file — the home page loads no JavaScript files (§11).
-    */
-  }
-  <script>
-    import { initStageMotion } from '../scripts/stage-motion';
-    initStageMotion();
-  </script>
-  <script>
-    import { trackChapters } from '../scripts/chapters';
-    trackChapters();
-  </script>
-</BaseLayout>
-
-<style>
-  /* ── OPENING ───────────────────────────────────────────────────────── */
-  .opening {
-    padding-block: var(--space-16) var(--space-12);
-  }
-
-  @media (min-width: 900px) {
-    .opening {
-      padding-block: var(--space-24) var(--space-16);
-    }
-  }
-
-  .opening-grid {
-    display: grid;
-    gap: var(--space-12);
-    align-items: center;
-  }
-
-  @media (min-width: 900px) {
-    .opening-grid {
-      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
-      gap: var(--space-16);
-    }
-  }
-
-  /* The eyebrow is drawn with a rule running into it — the first mark of the
-     schematic language the rest of the page is built on. */
-  .opening-eyebrow {
-    display: flex;
-    align-items: center;
-    gap: var(--space-3);
-    margin-block-end: var(--space-6);
-  }
-
-  .opening-eyebrow .rule {
-    width: 2.5rem;
-    height: 1px;
-    background: var(--border-strong);
-  }
-
-  h1 {
-    font-size: var(--text-display);
-    line-height: var(--leading-display);
-    letter-spacing: var(--tracking-display);
-    max-width: 15ch;
-  }
-
-  .subline {
-    margin-block-start: var(--space-6);
-    max-width: 56ch;
-    color: var(--text-muted);
-    font-size: var(--text-md);
-  }
-
-  /*
-   * Mono, ruled between, no boxes. The evidence rail below already carries
-   * bordered chips; repeating that shape here would make the page open with two
-   * rows of the same object.
-   */
-  .opening-chips {
-    list-style: none;
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2) var(--space-4);
-    margin: var(--space-6) 0 0;
-    padding: 0;
-    font-family: var(--font-mono);
-    font-size: var(--text-xs);
-    letter-spacing: 0.06em;
-    color: var(--text-faint);
-  }
-
-  .opening-chips li + li::before {
-    content: '·';
-    margin-inline-end: var(--space-4);
-  }
-
-  .opening-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-3);
-    margin-block-start: var(--space-8);
-  }
-
-  /* ── EVIDENCE RAIL ─────────────────────────────────────────────────── */
-  /*
-   * Full-bleed and ruled top and bottom. It reads as instrumentation strapped
-   * across the page rather than as another block of content.
-   */
-  .rail {
-    border-block: var(--border-width) solid var(--border);
-    background: var(--bg-inset);
-    padding-block: var(--space-6);
-  }
-
-  .rail-inner {
-    display: grid;
-    gap: var(--space-4);
-    align-items: center;
-  }
-
-  @media (min-width: 900px) {
-    .rail-inner {
-      grid-template-columns: auto 1fr;
-      gap: var(--space-8);
-    }
-  }
-
-  /*
-   * The rail label takes the record colour. It is the register's fifth entry
-   * and this is what it names: the written, cited, dated record — every chip
-   * in this strip traces to a knowledge base or the CV, which is the one thing
-   * that separates this row from a row of badges.
-   */
-  .rail-label {
-    white-space: nowrap;
-    color: var(--record);
-  }
-
-  .rail-items {
-    list-style: none;
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2);
-    margin: 0;
-    padding: 0;
-  }
-
-  /* ── SHARED SECTION OPENER ─────────────────────────────────────────── */
-  .section-open {
-    margin-block-end: var(--space-12);
-  }
-
-  .section-open .eyebrow {
-    margin-block-end: var(--space-4);
-  }
-
-  .section-open h2,
-  .closing h2 {
-    font-size: var(--text-mega);
-    line-height: var(--leading-display);
-    letter-spacing: var(--tracking-display);
-    max-width: 20ch;
-  }
-
-  /* ── 02 · THE LEDGER ───────────────────────────────────────────────── */
-  .ledger {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    border-block-start: var(--border-width) solid var(--border);
-  }
-
-  .ledger li {
-    border-block-end: var(--border-width) solid var(--border);
-  }
-
-  /*
-   * Each row carries its own status colour as --tone, so the register does the
-   * work: green rows are running in production, amber is not launched yet.
-   * Nothing else on the row is coloured.
-   */
-  .ledger li[data-tone='accent'] {
-    --tone: var(--signal);
-  }
-
-  .ledger li[data-tone='warm'] {
-    --tone: var(--pending);
-  }
-
-  .ledger li[data-tone='muted'] {
-    --tone: var(--text-faint);
-  }
-
-  .ledger-row {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    gap: var(--space-4);
-    padding-block: var(--space-8);
-    padding-inline: var(--space-4);
-    margin-inline: calc(var(--space-4) * -1);
-    text-decoration: none;
-    background-image: none;
-    position: relative;
-    transition: background-color var(--duration-transition) var(--ease-out);
-  }
-
-  @media (min-width: 768px) {
-    .ledger-row {
-      grid-template-columns: auto 1fr auto;
-      gap: var(--space-8);
-      align-items: start;
-    }
-  }
-
-  /* The row lights in its own status colour — a wash plus a leading edge. */
-  .ledger-row::before {
-    content: '';
-    position: absolute;
-    inset-block: 0;
-    inset-inline-start: 0;
-    width: 2px;
-    background: var(--tone);
-    transform: scaleY(0);
-    transform-origin: top;
-    transition: transform var(--duration-transition) var(--ease-out);
-  }
-
-  .ledger-row:hover,
-  .ledger-row:focus-visible {
-    background-color: color-mix(in srgb, var(--tone) 6%, transparent);
-  }
-
-  .ledger-row:hover::before,
-  .ledger-row:focus-visible::before {
-    transform: scaleY(1);
-  }
-
-  .ledger-no {
-    font-family: var(--font-mono);
-    font-size: var(--text-sm);
-    color: var(--text-faint);
-    padding-block-start: 0.35em;
-  }
-
-  .ledger-head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: var(--space-2) var(--space-4);
-  }
-
-  .ledger-title {
-    font-size: var(--text-xl);
-    font-weight: var(--weight-semibold);
-    line-height: var(--leading-heading);
-    letter-spacing: -0.015em;
-    color: var(--text);
-  }
-
-  .ledger-status {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-2);
-    font-family: var(--font-mono);
-    font-size: var(--text-xs);
-    letter-spacing: 0.08em;
-    color: var(--text-muted);
-    white-space: nowrap;
-  }
-
-  .ledger-dot {
-    width: 0.4rem;
-    height: 0.4rem;
-    border-radius: 50%;
-    background: var(--tone);
-  }
-
-  .ledger-problem {
-    display: block;
-    margin-block-start: var(--space-4);
-    max-width: 60ch;
-    color: var(--text-muted);
-    font-size: var(--text-md);
-  }
-
-  .ledger-stack {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-1) var(--space-3);
-    margin-block-start: var(--space-4);
-    font-family: var(--font-mono);
-    font-size: var(--text-xs);
-    color: var(--text-faint);
-  }
-
-  /* Interpuncts between stack items, drawn rather than written so they are
-     never read aloud as content. */
-  .ledger-stack span + span::before {
-    content: '·';
-    margin-inline-end: var(--space-3);
-  }
-
-  .ledger-go {
-    display: none;
-  }
-
-  @media (min-width: 768px) {
-    .ledger-go {
-      display: block;
-      color: var(--text-faint);
-      font-size: var(--text-lg);
-      padding-block-start: 0.1em;
-      transition:
-        transform var(--duration-transition) var(--ease-out),
-        color var(--duration-transition) var(--ease-out);
-    }
-
-    .ledger-row:hover .ledger-go,
-    .ledger-row:focus-visible .ledger-go {
-      color: var(--tone);
-      transform: translateX(4px);
-    }
-  }
-
-  /* ── 03 · THE POST ─────────────────────────────────────────────────── */
-  .post-grid {
-    display: grid;
-    gap: var(--space-6);
-  }
-
-  @media (min-width: 900px) {
-    .post-grid {
-      grid-template-columns: minmax(0, 14rem) minmax(0, 1fr);
-      gap: var(--space-12);
-    }
-  }
-
-  .post-org {
-    margin-block-start: var(--space-4);
-    color: var(--text);
-    font-size: var(--text-sm);
-  }
-
-  .post-dates {
-    font-family: var(--font-mono);
-    font-size: var(--text-xs);
-    color: var(--text-faint);
-    margin-block-start: var(--space-1);
-  }
-
-  .post-body h2 {
-    font-size: var(--text-xl);
-    letter-spacing: -0.015em;
-  }
-
-  /*
-   * The lead runs at pull-quote scale. This is the one paragraph on the page
-   * given that treatment, which is what makes it a moment rather than another
-   * block of body copy.
-   */
-  .post-lead {
-    margin-block-start: var(--space-6);
-    font-size: var(--text-lg);
-    line-height: 1.45;
-    color: var(--text-muted);
-    max-width: 44ch;
-    text-wrap: pretty;
-  }
-
-  /* ── 04 · THE MANIFEST ─────────────────────────────────────────────── */
-  .manifest {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-  }
-
-  .manifest li {
-    display: grid;
-    grid-template-columns: 2.5rem minmax(0, 1fr);
-    gap: var(--space-2) var(--space-4);
-    padding-block: var(--space-6);
-    border-block-start: var(--border-width) solid var(--border);
-  }
-
-  @media (min-width: 900px) {
-    .manifest li {
-      grid-template-columns: 3rem minmax(0, 22ch) minmax(0, 1fr);
-      gap: var(--space-8);
-      align-items: baseline;
-      padding-block: var(--space-8);
-    }
-  }
-
-  .manifest-no {
-    font-family: var(--font-mono);
-    font-size: var(--text-xs);
-    color: var(--text-faint);
-    grid-row: 1;
-  }
-
-  .manifest h3 {
-    font-size: var(--text-md);
-    font-weight: var(--weight-medium);
-    letter-spacing: -0.01em;
-  }
-
-  .manifest p {
-    color: var(--text-muted);
-    font-size: var(--text-sm);
-    grid-column: 2;
-  }
-
-  @media (min-width: 900px) {
-    .manifest p {
-      grid-column: 3;
-      font-size: var(--text-base);
-      max-width: 46ch;
-    }
-  }
-
-  .section-link {
-    margin-block-start: var(--space-8);
-    font-size: var(--text-sm);
-    color: var(--text-muted);
-  }
-
-  /* ── 05 · CLOSING ──────────────────────────────────────────────────── */
-  .closing h2 {
-    margin-block-start: var(--space-4);
-    max-width: 16ch;
-  }
-
-  .closing-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-3);
-    margin-block-start: var(--space-8);
-  }
-</style>
+    <footer>
+      <p class="eyebrow">{SITE.name} <span>/</span> Software Engineer</p>
+      <a class="email" href={'mailto:' + SITE.email}
+        >{SITE.email} <svg viewBox="0 0 24 24" aria-hidden="true"><path d={arrow}></path></svg></a
+      >
+      <div class="bottom">
+        <nav aria-label="Further links">
+          <a href="/experience/">Experience</a><a href="/engineering/">Engineering</a><a
+            href={SITE.linkedin}>LinkedIn</a
+          ><a href={SITE.github}>GitHub</a><a href="/cv.pdf" download>CV (PDF)</a>
+        </nav>
+        <details id="measurement" hidden>
+          <summary>Live measurement</summary>
+          <p></p>
+        </details>
+      </div>
+    </footer>
+    <script>
+      // Navigation Timing for this document alone. No health request or telemetry.
+      const entry = performance.getEntriesByType('navigation')[0] as
+        PerformanceNavigationTiming | undefined;
+      const measurement = document.querySelector<HTMLDetailsElement>('#measurement')!;
+      if (entry && entry.requestStart > 0 && entry.responseStart > entry.requestStart) {
+        const value = entry.responseStart - entry.requestStart;
+        measurement.querySelector('p')!.textContent =
+          (value < 1 ? 'Under 1' : Math.round(value)) +
+          ' ms from request to first byte for this page in your browser, measured ' +
+          new Date(performance.timeOrigin).toLocaleString('en-GB') +
+          '. Includes local network and cache effects.';
+        measurement.hidden = false;
+      }
+    </script>
+  </body>
+</html>

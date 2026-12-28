@@ -39,8 +39,8 @@ export function profilePageSchema(origin: URL, path: string, name: string, descr
   return {
     '@context': 'https://schema.org',
     '@type': 'ProfilePage',
-    '@id': new URL(path, origin).href,
-    url: new URL(path, origin).href,
+    '@id': new URL(path.replace(/\/?$/, '/'), origin).href,
+    url: new URL(path.replace(/\/?$/, '/'), origin).href,
     name,
     description,
     mainEntity: { '@id': new URL(PERSON_ID, origin).href },
@@ -63,9 +63,9 @@ export function softwareApplicationSchema(origin: URL, entry: CollectionEntry<'s
   return {
     '@context': 'https://schema.org',
     '@type': 'SoftwareApplication',
-    '@id': new URL(`/systems/${entry.id}`, origin).href,
+    '@id': new URL(`/systems/${entry.id}/`, origin).href,
     name: system.title,
-    url: new URL(`/systems/${entry.id}`, origin).href,
+    url: new URL(`/systems/${entry.id}/`, origin).href,
     applicationCategory: 'BusinessApplication',
     description: system.summary,
     creativeWorkStatus: system.statusDetail ? `${label} (${system.statusDetail})` : label,

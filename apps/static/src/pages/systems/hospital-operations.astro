@@ -62,10 +62,9 @@ const ownerInputMarkers = PENDING_GALLERY.map(
       reporting that pulls all of it together.
     </p>
     <p>
-      Three groups use it and only one of them has an account. Admins configure locations, staff,
-      shifts, and reports. Supervisors log in from the floor to submit cleaning records and resolve
-      tickets. Patients, nurses, and housekeeping workers use it without ever registering — which is
-      the constraint that shaped most of what follows.
+      Admins sign in to configure locations, staff, shifts and reports. Supervisors sign in from the
+      floor to submit cleaning records and resolve tickets. Patients and nurses can raise a ticket
+      from a room’s QR code without a staff account.
     </p>
   </Fragment>
 
@@ -182,10 +181,10 @@ const ownerInputMarkers = PENDING_GALLERY.map(
 
   <Fragment slot="outcomes">
     <p>
-      There are no user counts, tenant counts, or uptime figures on this page. They are not
-      published anywhere I can point to, so stating them would mean estimating them, and an estimate
-      dressed as a measurement is the thing this site is arguing against. What is below is what the
-      system is configured to do, as of the last audit of its code.
+      As of Dec 2026 the platform served one hospital. In a production incident, five concurrent
+      dashboard sessions crashed a 400 MB container. Moving report aggregation to PostgreSQL brought
+      the same workload to 73 MiB (as of Oct 2026). The figures below are configuration limits,
+      separate from that incident.
     </p>
   </Fragment>
 

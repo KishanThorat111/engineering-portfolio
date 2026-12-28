@@ -280,35 +280,55 @@ try {
     await context.close();
   }
 
-  console.log('live-verify: the homepage readouts (S17)');
-  {
+  // The WebGL home and static catalogue replaced the old station counters.
+  // Inspect both entry points, including the rendered count and CI source.
+  console.log('live-verify: public recording disclosures');
+  for (const path of ['/', '/work/']) {
     const { p, api, errors, context } = await page({ width: 1440, height: 900 });
     const health = [];
     p.on('request', (r) => {
       if (new URL(r.url()).pathname === '/health') health.push(r.url());
     });
-    await p.goto(`${BASE}/`, { waitUntil: 'load' });
-    await p.waitForFunction(() => document.documentElement.dataset.liveness === 'recorded', null, {
-      timeout: 10_000,
-    });
+    await p.goto(BASE + path, { waitUntil: 'load' });
+    const label = p.locator('header a[href="/live/"]');
+    check(
+      (await label.isVisible()) && (await label.innerText()).trim() === 'Recorded demo',
+      path + ' identifies the recording before navigation',
+    );
     const readouts = await p.evaluate(() =>
-      [...document.querySelectorAll('[data-live-value], [data-trace-total], .sb__word')]
+      [
+        ...document.querySelectorAll(
+          '[data-live-value], [data-trace-total], .sb__word, header, #recordings',
+        ),
+      ]
         .filter(
           (el) => el.getBoundingClientRect().width > 0 && getComputedStyle(el).display !== 'none',
         )
-        .map((el) => el.textContent.trim()),
-    );
-    check(health.length === 0 && api.length === 0, 'the homepage makes no control-plane request');
-    check(
-      readouts.includes('Engineering experience — recorded · verified by CI'),
-      'the homepage states the recorded experience',
+        .map((el) => el.innerText),
     );
     check(
       !readouts.some((t) => /offline|checked just now/i.test(t)),
-      'no "offline" readout on the homepage',
+      path + ' has no stale health readout',
     );
-    check(readouts.includes('5'), 'the recorded demonstration count is shown');
-    check(errors.length === 0, `no homepage page errors (${errors.join(' | ')})`);
+    if (path === '/work/') {
+      const register = p.locator('#recordings');
+      const copy = await register.innerText();
+      check(
+        /recorded demonstrations/i.test(copy) && /public control plane is retired/i.test(copy),
+        'the static catalogue explicitly discloses retirement',
+      );
+      check(
+        await register.locator('a[href$="/actions/workflows/ci.yml"]').isVisible(),
+        'the verification workflow is linked beside the recordings',
+      );
+      const links = register.locator('a[href^="/live/"]:visible');
+      check(
+        /five recordings/i.test(copy) && (await links.count()) === 5,
+        'the recorded demonstration count matches the five visible entries',
+      );
+    }
+    check(health.length === 0 && api.length === 0, path + ' makes no control-plane request');
+    check(errors.length === 0, path + ' has no page errors (' + errors.join(' | ') + ')');
     await context.close();
   }
 

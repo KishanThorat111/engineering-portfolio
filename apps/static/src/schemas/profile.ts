@@ -40,6 +40,7 @@ export const profileSchema = z
     links: z
       .object({
         website: z.url(),
+        work: z.url(),
         cv: z.url(),
         cvPdf: z.url(),
         linkedin: z.url(),
@@ -115,22 +116,18 @@ export const profileSchema = z
 
     /** The site's own honesty rules, stated for a reader that is not a person. */
     /**
-     * The live demonstration plane.
-     *
-     * An agent reading this site should know the demonstration exists and how
-     * to drive it, because §1.5 names automated screeners as a real audience.
-     * The catalogue endpoint returns all five demonstrations with a reproducible
-     * command for each, so a machine can verify the claims rather than quote
-     * them — which is the whole argument this portfolio makes.
+     * Public recordings have a static catalogue. The separately hosted
+     * local pairing demonstration cannot change the published mode.
      */
     demonstration: z
       .object({
-        url: z.string().url(),
-        catalogue: z.string().url(),
+        url: z.url(),
+        catalogue: z.url(),
         plane: z.literal('demo'),
         summary: z.string().min(1),
         disclosure: z.string().min(1),
-        attackable: z.literal(true),
+        attackable: z.literal(false),
+        mode: z.literal('recorded'),
       })
       .strict(),
 

@@ -23,6 +23,7 @@ import { getCollection } from 'astro:content';
 import { STATUS_LABELS } from '../schemas/constitution';
 import { profileSchema, type Profile } from '../schemas/profile';
 import { SITE } from '../config/site';
+import { WORK } from '../config/work';
 import { CV_PROFILE, CV_SKILLS } from '../config/cv';
 
 /** Absolute URL against the configured production origin (blueprint §7.4). */
@@ -40,7 +41,7 @@ export async function buildProfile(origin: URL): Promise<Profile> {
     schemaVersion: 1 as const,
     generatedFrom:
       'Generated at build from the same content collections and config modules that render the ' +
-      'human pages. Machine and human layers cannot disagree by construction.',
+      'human pages.',
 
     identity: {
       name: SITE.name,
@@ -54,7 +55,8 @@ export async function buildProfile(origin: URL): Promise<Profile> {
 
     links: {
       website: absolute('/', origin),
-      cv: absolute('/cv', origin),
+      work: absolute('/work/', origin),
+      cv: absolute('/cv/', origin),
       cvPdf: absolute('/cv.pdf', origin),
       linkedin: SITE.linkedin,
       github: SITE.github,
@@ -65,7 +67,7 @@ export async function buildProfile(origin: URL): Promise<Profile> {
     /* The CV's taxonomy, split on its own separators rather than re-grouped. */
     skills: CV_SKILLS.map((skill) => ({
       category: skill.label,
-      items: skill.value.split(',').map((item) => item.trim()),
+      items: skill.value.split(/,(?![^()]*\))/).map((item) => item.trim()),
     })),
 
     experience: experience.map((entry) => ({
@@ -87,7 +89,7 @@ export async function buildProfile(origin: URL): Promise<Profile> {
       ...(system.data.statusDetail ? { statusDetail: system.data.statusDetail } : {}),
       role: system.data.role,
       stack: [...system.data.stack],
-      url: absolute(`/systems/${system.id}`, origin),
+      url: absolute(`/systems/${system.id}/`, origin),
       summary: system.data.summary,
       metrics: system.data.metrics.map((metric) => ({
         value: metric.value,
@@ -102,19 +104,12 @@ export async function buildProfile(origin: URL): Promise<Profile> {
 
     demonstration: {
       url: absolute('/live/', origin),
-      catalogue: absolute('/v1/demonstrations', origin),
+      catalogue: absolute(WORK.catalogue, origin),
       plane: 'demo' as const,
-      summary:
-        'Recorded runs of a real multi-tenant control plane, re-verified by CI on every ' +
-        'push: cross-tenant reads refused by genuine PostgreSQL row-level security beneath ' +
-        'server-derived scoping, and five demonstrations that each write an auditable trace. ' +
-        'The control plane is not publicly running; the recordings are captured from real ' +
-        'runs, never written by hand.',
-      disclosure:
-        'This is a demonstration plane, physically separate from any production system, with ' +
-        'no path to one. Every tenant it creates is destroyed on a TTL by a scheduled job. It ' +
-        'is not one of the systems described above and must not be reported as one.',
-      attackable: true as const,
+      summary: WORK.replay,
+      disclosure: WORK.disclosure,
+      mode: 'recorded' as const,
+      attackable: false as const,
     },
 
     disclosure: {
@@ -122,9 +117,7 @@ export async function buildProfile(origin: URL): Promise<Profile> {
         'Every figure on this site carries the date it was true. A number without its ' +
         'qualifier is a claim about today, and these are point-in-time audit results.',
       unpublishedFigures:
-        'Unpublished figures are unpublished, not zero. There are no user counts, tenant ' +
-        'counts, revenue figures, or uptime percentages here because none exist in a form ' +
-        'that can be verified — not because they are bad.',
+        'The hospital deployment served one hospital as of Dec 2026. User totals, revenue and uptime are unpublished. Omitted figures are unknown.',
       confidentialWork:
         'Two full-time roles are described only at the level of the published CV: product ' +
         'names at the UK company are confidential, and OPS360 is described only as a cloud ' +

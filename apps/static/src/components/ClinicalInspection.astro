@@ -122,10 +122,13 @@ const ordinal = (i: number) => String(i + 1).padStart(2, '0');
               <div id="pairing-slot">
                 <div class="pair-meta">
                   <span id="pair-status" role="status">
-                    Open the local preview to pair a device.
+                    Phone pairing runs in the local preview only.
                   </span>
                   <span id="pair-clock" />
                 </div>
+                <a id="pair-alternative" href="/work/#recordings">
+                  Browse recorded demonstrations ↗
+                </a>
                 <div id="pair-connect" hidden>
                   <canvas id="pair-code" aria-hidden="true" hidden />
                   <div>

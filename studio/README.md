@@ -1,17 +1,25 @@
-# Breakwater · Checkpoint 2
+# Breakwater · Local portfolio review
 
-The local homepage at `/` renders the pavilion in WebGL2. Use `/work/` to read the original static portfolio. The mechanism is a local interaction. Its state comes from pointer position, the scroll offset and the inspection button. It makes no request to a demo or production backend.
+The homepage at `/` renders the pavilion in WebGL2. The five inspection layers respond to pointer, scroll and keyboard input. The work index at `/work/` runs without WebGL or scripts. The demonstrations under `/live/` are recorded. Only the local paired preview can create a phone session.
 
 ## Local review
 
-Run the following from the repository root. The preview listens on [loopback](http://127.0.0.1:4321/) and reads the combined build, including the generated headers. Keep that terminal open.
+From the repository root, start the paired preview on trusted Wi-Fi. The server reads the combined build and its generated headers. Keep that terminal open.
 
 ```powershell
 npm run build
-node scripts/hero-preview.mjs
+node scripts/paired-preview.mjs
 ```
 
-In a second terminal, `node scripts/hero-verify.mjs` runs installed Chrome, captures the canvas and DOM together, and writes screenshots and `metrics.json` under `build/hero/`. LCP measures the HTML text. The `hero-ready` mark follows the first WebGL draw submission. The transfer test counts every request started by that mark. The frame samples count intervals with draw calls, including the reflection pass within each frame. Chrome reports a GPU and drawing-buffer size for each run. The mobile profile emulates a viewport on the same GPU. Run `node --test scripts/quality-test.mjs` for repeatable timing tests.
+1. Open [the desktop preview](http://127.0.0.1:4321/). Choose **Inspect layers → 01 Physical entry → QR phone pairing**.
+2. Scan the displayed QR from a phone on the same network, or choose **Open operator view in new tab**. Submit a demo request, then acknowledge and resolve it on the desktop. The ID must match on both screens.
+3. Sessions expire after ten minutes. Restart after changing networks and scan a fresh QR. The preview uses HTTP and exposes only the controller and operator socket on the selected Wi-Fi subnet. Set `PAIR_INTERFACE` to select another adapter. The desktop remains on loopback.
+
+For a loopback-only review without phone pairing, use `node scripts/hero-preview.mjs` instead. Stop either server with Ctrl+C before starting the other.
+
+In another terminal, use `node scripts/work-verify.mjs` for work-page checks and `node scripts/hero-verify.mjs` with the paired preview for the WebGL inspection. The latter captures the canvas and DOM together under `build/hero/`. The `hero-ready` mark follows the first draw submission. The transfer test counts requests started by that mark. Frame measurements count intervals containing draws. The mobile profile emulates a viewport on the same GPU.
+
+Run `node scripts/pairing-test.mjs` for the isolated Worker protocol and expiry tests. With the paired preview running, `node scripts/paired-browser.mjs` drives both screens in Chrome and decodes the QR pixels using Python and OpenCV.
 
 ## Rebuilding the browser assets
 
@@ -33,11 +41,11 @@ node studio/maps/twilight.mjs
 
 Art-direction benchmark, 24 December 2026. The clinical setting is fictional. This is a studio interpretation of the portfolio demo. No client site, live measurement or customer data appears here.
 
-| Blender frame | View | Output | Inspection points |
-| --- | --- | --- | --- |
-| 1 | [Shore](review/hero.png) | 3840 × 2160 | Low camera, long approach, dusk light. The rising cantilever, steps and walking figures establish scale. Keep type in the darker upper left. |
-| 2 | [Shutter](review/section.png) | 3200 × 3200 | The building separates at the floor joints. Follow the conduits from the foundation to the nine-leaf optical selector, then to the cyan isolation boundary. |
-| 3 | [Approach](review/mobile.png) | 1080 × 1920 | A dedicated portrait lens preserves the roof silhouette, entrance and water reflections. |
+| Blender frame | View                          | Output      | Inspection points                                                                                                                                           |
+| ------------- | ----------------------------- | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1             | [Shore](review/hero.png)      | 3840 × 2160 | Low camera, long approach, dusk light. The rising cantilever, steps and walking figures establish scale. Keep type in the darker upper left.                |
+| 2             | [Shutter](review/section.png) | 3200 × 3200 | The building separates at the floor joints. Follow the conduits from the foundation to the nine-leaf optical selector, then to the cyan isolation boundary. |
+| 3             | [Approach](review/mobile.png) | 1080 × 1920 | A dedicated portrait lens preserves the roof silhouette, entrance and water reflections.                                                                    |
 
 The mark is an opening in stone, with brushed bronze returns, a recessed opal light and a ribbed face. Fine registration ticks run down both sides. Copper and nickel have directional grain. The lower assembly uses physical light guides and individual shutter leaves. Technical names are reserved for accessible HTML labels anchored to the mechanism. The stills do not depict measured events. Cyan is reserved for isolation.
 
@@ -65,15 +73,15 @@ These are future engineering targets. The review PNGs are offline references. No
 
 Count every cold response consumed through the first rendered response to a pointer, touch or keyboard input. Start with static HTML for the identity, work and contact links. Mount a single R3F root on the existing canvas. Register only required classes. Keep React DOM hydration, Drei, extra fonts, decoders and post-processing outside that path.
 
-| Compressed response bodies | Limit in decimal KB |
-| --- | ---: |
-| Three.js, React, R3F, Zustand and GSAP | 235 |
-| HTML, CSS and navigation | 24 |
-| One local Latin WOFF2 | 49 |
-| Input, scene generator, motion bindings and GLSL | 56 |
-| Small material atlas, interior masks and distant silhouettes | 68 |
-| Icons and miscellaneous responses | 13 |
-| **Total** | **445** |
+| Compressed response bodies                                   | Limit in decimal KB |
+| ------------------------------------------------------------ | ------------------: |
+| Three.js, React, R3F, Zustand and GSAP                       |                 235 |
+| HTML, CSS and navigation                                     |                  24 |
+| One local Latin WOFF2                                        |                  49 |
+| Input, scene generator, motion bindings and GLSL             |                  56 |
+| Small material atlas, interior masks and distant silhouettes |                  68 |
+| Icons and miscellaneous responses                            |                  13 |
+| **Total**                                                    |             **445** |
 
 The 55 KB margin allows for variation and request overhead. At review time an **in-memory dependency-only probe** with the installed esbuild 0.28.2 in production mode used browser ESM, ES2022, minification and named exports. React hooks, R3F createRoot/events/extend, Zustand, the Three WebGL renderer, geometry, materials, instancing, cameras and texture primitives measured 192,728 bytes at gzip level 9. Including GSAP brought this to 220,442 bytes gzip or 205,536 bytes Brotli quality 6. Including the React DOM client as well raised gzip to 284,601 bytes. The probe excluded the actual application, generated scene, fonts and network headers. A cold browser waterfall must verify the complete threshold below 500,000 bytes.
 

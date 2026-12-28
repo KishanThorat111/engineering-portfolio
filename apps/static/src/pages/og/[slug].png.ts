@@ -124,6 +124,79 @@ function card(entry: OgCard) {
   };
 }
 
+// The share preview uses the same local cutaway as the work page.
+async function workCard(entry: OgCard) {
+  const source = join(process.cwd(), 'public', 'breakwater', 'section-bake.webp');
+  const art = await sharp(readFileSync(source)).resize(630).png().toBuffer();
+  return {
+    type: 'div',
+    props: {
+      style: {
+        display: 'flex',
+        width: '100%',
+        height: '100%',
+        background: '#09141d',
+        color: '#fbf7f0',
+        fontFamily: 'Inter',
+      },
+      children: [
+        {
+          type: 'img',
+          props: {
+            src: 'data:image/png;base64,' + art.toString('base64'),
+            width: 630,
+            height: 630,
+            style: { position: 'absolute', top: 0, right: 0 },
+          },
+        },
+        {
+          type: 'div',
+          props: {
+            style: {
+              display: 'flex',
+              flexDirection: 'column',
+              justifyContent: 'space-between',
+              width: 690,
+              height: '100%',
+              padding: '74px 0 74px 70px',
+              backgroundImage: 'linear-gradient(90deg, #09141d 82%, rgba(9,20,29,0) 100%)',
+            },
+            children: [
+              {
+                type: 'div',
+                props: {
+                  style: { color: '#f2bd92', fontSize: 23, letterSpacing: 3 },
+                  children: SITE.name.toUpperCase(),
+                },
+              },
+              {
+                type: 'div',
+                props: {
+                  style: {
+                    fontSize: 81,
+                    fontWeight: 600,
+                    lineHeight: 1.02,
+                    letterSpacing: -4,
+                    maxWidth: 530,
+                  },
+                  children: entry.title,
+                },
+              },
+              {
+                type: 'div',
+                props: {
+                  style: { fontSize: 25, color: '#f2bd92' },
+                  children: 'Software Engineer  /  Case studies',
+                },
+              },
+            ],
+          },
+        },
+      ],
+    },
+  };
+}
+
 export async function getStaticPaths() {
   const cards = await allOgCards();
   return cards.map((entry) => ({ params: { slug: entry.slug }, props: { entry } }));
@@ -132,7 +205,8 @@ export async function getStaticPaths() {
 export const GET: APIRoute = async ({ props }) => {
   const entry = props.entry as OgCard;
 
-  const svg = await satori(card(entry) as Parameters<typeof satori>[0], {
+  const design = entry.slug === 'work' ? await workCard(entry) : card(entry);
+  const svg = await satori(design as Parameters<typeof satori>[0], {
     width: 1200,
     height: 630,
     fonts: [

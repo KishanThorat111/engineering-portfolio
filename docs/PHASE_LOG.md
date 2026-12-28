@@ -4927,3 +4927,80 @@ drives both screens. The ticket is synthetic and contains no hospital data.
   after the governor settled. A first run immediately after capturing the
   QR and opening the second browser context used 2732 × 1537 at 60.0 fps.
   No remote CI, push or deployment. Awaiting hands-on pairing review.
+
+## 25 Dec 2026 — Selected work and public evidence corrections
+
+Saved the approved Checkpoint 4 locally as `cd06137` before this change.
+The new work page reads the same system collection and chapter names as the
+homepage. It retains the claim, subline and four status items. The section
+still links back to the interactive model. Native disclosures cover the
+hospital memory incident, duplicate payment callbacks and the electrical
+restore drill. The ten illustrations now form an index of engineering notes
+and recorded examples. Navigation Timing measures this browser's first byte
+only when a valid sample exists. There is no health probe.
+
+Evidence basis and boundaries
+
+- CV_SOURCE.md, KLE and Vedha entries, December project table, and the hospital
+  knowledge base §14 distinguish the July testing gap from the role and
+  isolation checks in place by October. One hospital is documented. The
+  phone outbox remained unreleased at the December check.
+- Menu knowledge base §§3.4 and 8.5 document the callback and webhook design.
+  The copy describes the integration without inferring paid subscriptions
+  from code. The service is offline. Electrical test counts belong to their
+  November audit. The backup decision and drill come from ADR 0001. The
+  electrical system remained pre-launch.
+- The profile, reader guide and public recording catalogue now identify
+  recorded mode. The profile keeps schemaVersion 1, adds work and mode,
+  sets attackable to false and points catalogue at the public HTML index.
+  Skills preserve parenthesised provider lists. Case-study and profile
+  structured URLs match the canonical pages. Work has its own social card.
+  Public demo titles, no-script notices and CI wording were corrected
+  without changing the replay engine or the local paired session.
+
+Verification on the local build
+
+- `npm run verify`, `npm run verify:live` and `node scripts/work-verify.mjs`
+  passed. The old replay test waited for a removed home-page status widget.
+  It now checks both public entry points, visible recording links and count,
+  the CI source and absence of control-plane requests. In a disposable build
+  copy, restoring the attackable flag, splitting an AWS skill and removing
+  a canonical trailing slash produced three failures. Restoring the correct
+  profile returned the check to green.
+- Work transferred 8,853 bytes of gzipped HTML and linked CSS in the size
+  check, including 302 bytes of separately measured gzipped inline JS.
+  Images and fonts are excluded. Local Chrome emulation at 390 × 844,
+  4 Mbps down, 150 ms latency and fourfold CPU slowdown measured 1,308 ms
+  LCP and zero CLS. This is a lab observation. Keyboard and no-script
+  interaction, 24 internal links and anchors, and layouts from 320 to
+  3840 pixels were checked. The CV, About, Experience, Engineering, Systems
+  and three case studies passed shared navigation and canonical checks.
+  No dependencies, release configuration or production state changed.
+  No push or remote CI run.
+
+## 28 Dec 2026 — Local work and evidence review
+
+- Added a route back to Work from shared navigation. Tested the mobile menu
+  and desktop links on both sides of the 1,000 px breakpoint. Outside the
+  local pairing origin the QR panel links to all five recorded examples.
+  Chrome followed it on a second origin without requesting a pairing endpoint.
+- A screenshot showed the expanded evidence paragraphs inheriting inline,
+  underlined link styles. The new browser assertion failed on that build
+  with "Evidence must read as paragraphs". After narrowing the selector,
+  all seven browser profiles passed and the screenshot showed distinct
+  paragraphs. The final size check measured 8,854 bytes gzipped for markup
+  and CSS, including the inline script (302 bytes gzipped separately).
+  Chrome's simulated mobile 4G run measured 1,168 ms LCP and zero CLS.
+  All 24 local destinations and fragments passed.
+- The approved paired preview ran on the current Wi-Fi adapter. Chrome
+  decoded the QR pixels and connected a second mobile-sized browser over
+  the LAN address. Shared ticket IDs, all three actions, reconnect, retry
+  after a 503 and the direct tab passed. The protocol tests covered duplicate
+  rejection, isolation, limits and alarm expiry. The 4K ticket cycle averaged
+  60 FPS rounded on the laptop RTX 5060. No physical phone test was performed.
+- The hero tests passed desktop, portrait, reduced motion, WebGL fallback,
+  delayed assets and no-script routes. All ten governor tests passed.
+  Local verify, replay, production dependency audit and formatting passed.
+  Updated the studio review instructions. Formatting preserved the wording
+  and numbering of AGENTS.md and the values in both studio geometry files.
+  Local only. No push, remote CI, dependency change or deployment.

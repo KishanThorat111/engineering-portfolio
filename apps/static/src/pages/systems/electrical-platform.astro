@@ -44,10 +44,8 @@ const ownerInputMarkers = PENDING_GALLERY.map(
     </p>
     <p>
       The hospital platform on this site went into daily production with no automated tests at all.
-      That worked, and I would not do it again. This is the system where the lesson was applied
-      first and the users came second: a seventeen-package readiness programme, a written
-      engineering charter, architecture decisions recorded rather than remembered, and a test suite
-      that gates every deploy — all of it before a first customer, not after a first incident.
+      By Oct 2026, I had added role and isolation tests there. On the electrical platform, I put the
+      readiness checks, engineering charter and architecture decisions in place before launch.
     </p>
   </Fragment>
 
@@ -125,10 +123,9 @@ const ownerInputMarkers = PENDING_GALLERY.map(
 
   <Fragment slot="operations">
     <p>
-      A broken change cannot reach production. Lint and the full test suite run on every push,
-      against a real disposable database so the integration tier is never skipped in CI, and the
-      deploy job only runs after they pass. The deploy then polls a readiness endpoint that actually
-      checks the database, rather than the liveness endpoint that always returns healthy.
+      The pre-launch pipeline ran lint and the full test suite on each push against a disposable
+      database. A failed check blocked deployment. A separate readiness check verified database
+      access after deployment.
     </p>
     <h3>Three tiers, and one that can hide</h3>
     <p>
@@ -151,19 +148,18 @@ const ownerInputMarkers = PENDING_GALLERY.map(
         previous arrangement depended on memory and had gaps nobody could see.
       </p>
       <p>
-        Backups run daily to offsite storage and the restore path is scripted, with no default
-        target and a typed confirmation. The last drill ran against a development-sized dataset, so
-        its restore time says nothing useful about production, and the recovery point is up to a
-        day. Both are written down rather than assumed.
+        The backup script was scheduled daily. The restore script required an explicit target and a
+        typed confirmation. The last drill ran against a development-sized dataset, so its restore
+        time says nothing useful about production, and the recovery point is up to a day. Both are
+        written down rather than assumed.
       </p>
     </div>
   </Fragment>
 
   <Fragment slot="outcomes">
     <p>
-      There are no usage figures here because there is no usage. Everything below describes
-      engineering practice, measured at the last readiness audit, and none of it is evidence that
-      this system survives contact with real users — because it has not met any.
+      The readiness work and regression files are from the July 2026 audit. The API and browser test
+      results are from November 2026. The server was off in December 2026.
     </p>
   </Fragment>
 

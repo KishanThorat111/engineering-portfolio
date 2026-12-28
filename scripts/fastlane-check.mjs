@@ -85,10 +85,62 @@ check(
 /* --- 3. llms.txt gives an agent a way to verify rather than quote ---- */
 
 const llms = read('llms.txt');
+const published = new URL(profile.links.website);
+const catalogue = new URL('/work/#recordings', published).href;
 check(
-  'llms.txt points an agent at the demonstration catalogue',
-  llms.includes('/v1/demonstrations'),
-  'the catalogue is how a machine checks the claims instead of trusting them',
+  'the public catalogue contains all five recorded demonstrations',
+  profile.demonstration?.catalogue === catalogue &&
+    llms.includes(catalogue) &&
+    profile.demonstration.mode === 'recorded' &&
+    profile.demonstration.attackable === false &&
+    /id="recordings"/.test(home) &&
+    ['isolation', 'payments', 'limits', 'fraud', 'ai'].every((id) => {
+      const path = '/live/' + id + '/';
+      return (
+        home.includes('href="' + path + '"') &&
+        llms.includes(new URL(path, published).href) &&
+        /<title>[^<]+recorded demonstration/i.test(read('live/' + id + '/index.html'))
+      );
+    }),
+  'A recording is missing or the public site promises active sessions',
+);
+check(
+  'machine-readable skills preserve grouped technologies',
+  profile.skills.every((group) =>
+    group.items.every(
+      (item) => (item.match(/\(/g) ?? []).length === (item.match(/\)/g) ?? []).length,
+    ),
+  ) && profile.skills.some((group) => group.items.includes('AWS (EC2, S3, SES)')),
+  'A comma inside a skill was treated as a separator',
+);
+check(
+  'case studies use their exact canonical URLs',
+  profile.systems.every((system) => {
+    const path = new URL(system.url).pathname;
+    return (
+      path.endsWith('/') &&
+      read(path.slice(1) + 'index.html').includes('rel="canonical" href="' + system.url + '"')
+    );
+  }),
+  'A case-study URL differs between the profile and its page',
+);
+check(
+  'work page is distinct from the interactive home and available without WebGL',
+  profile.links.work === new URL('/work/', published).href &&
+    llms.includes(profile.links.work) &&
+    !home.includes('<canvas') &&
+    !home.includes('/health') &&
+    home.match(/<title>(.*?)<\/title>/)?.[1] !== entry.match(/<title>(.*?)<\/title>/)?.[1] &&
+    home.includes('/og/work.png') &&
+    entry.includes('/og/home.png'),
+  'Missing work page, stale telemetry or duplicated metadata',
+);
+check(
+  'llms.txt distinguishes the historical catalogue endpoint from the public recordings',
+  llms.includes('/v1/demonstrations') &&
+    llms.includes('retired control plane') &&
+    !llms.includes(new URL('/v1/demonstrations', published).href),
+  'the old API must be identified without advertising a dead URL',
 );
 check(
   'llms.txt carries the demo caution',
