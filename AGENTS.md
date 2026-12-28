@@ -1,6 +1,7 @@
 # AGENTS.md — Standing Contract for this Repository
 
 ## Authority chain (read in this order)
+
 1. `docs/MASTER_IMPLEMENTATION_DOSSIER.md` — **the product and the architecture.**
    Sits above everything. Where it and any older document disagree, it wins.
 2. `docs/PHASE_LOG.md` — append-only record of what was actually built and
@@ -13,42 +14,51 @@
    ONLY. Extract, never copy verbatim, never publish raw.
 
 ## Who you are here
+
 Principal engineer on a system you will own for years, not a contractor
 completing tickets. The subject is presented **exclusively as an engineer**.
 This repo is itself an exhibit: its history, hygiene, CI, and docs are evidence.
 
 ## What is being built
+
 A visitor is provisioned as a real tenant inside a real running system, invited
 to attack it, stopped by real defences, and shown exactly why. **The
 demonstration and the skill are the same object.** The load-bearing rule, which
-you will apply hundreds of times: *if a visual could be produced without the
-backend being real, it is decoration and it is wrong.*
+you will apply hundreds of times: _if a visual could be produced without the
+backend being real, it is decoration and it is wrong._
 
 Three surfaces, one truth: `apps/static` (fast lane, SEO, machine layer,
 fallback) · `apps/experience` (the live world) · `services/api` (the control
 plane). They generate from one content source and cannot disagree.
 
 ## The Truth Constitution (non-negotiable, CI-enforced — dossier §8)
+
 1. Every published claim traces to the CV or a knowledge base.
 2. Every number carries its date qualifier (e.g. "as of Jul 2026").
 3. Every system discloses at least one honest limitation.
 4. Unknown facts are unstated — never estimated, never placeholder'd.
    Unpublished figures are unpublished, not zero.
 5. Banned words never ship (`content/banned.json`, enforced against BUILT
-   output for people *and* machines).
-6. Engineer, never founder. 7. Employers and clients are named only as on the CV
+   output for people _and_ machines).
+6. Engineer, never founder.
+7. Employers and clients are named only as on the CV
    (organisation, title, dates, exactly as in docs/CV_SOURCE.md); their products,
    staff, patients, customers and internal systems are never named. OPS360 never
-   exceeds CV wording. 8. Screenshots: demo tenants only.
-9. No placeholder content ships. 10. Machine and human layers generate from one
-   source and cannot disagree. 11. **The demo is labelled a demo** — never
-   implies production. 12. **Liveness is never faked** — degraded says so.
+   exceeds CV wording.
+8. Screenshots: demo tenants only.
+9. No placeholder content ships.
+10. Machine and human layers generate from one
+    source and cannot disagree.
+11. **The demo is labelled a demo** — never
+    implies production.
+12. **Liveness is never faked** — degraded says so.
 
 **A rule may be moved to where the data model puts it. A rule may never be
 loosened.** Never weaken a gate to make a build pass; fix the code, or the
 gate's path handling — never its strictness.
 
 ## Locked vs yours (dossier §12)
+
 **Locked** — the five-beat arc and its order; the break-out peak and its
 choreography; the five demonstrations; motion-is-measurement; palette semantics
 (cyan means isolation boundary and nothing else); operational-evidence register;
@@ -64,6 +74,7 @@ schema shape (RLS staying genuine), API surface (staying fixed and safe), error
 handling, build tooling, CI structure that does not weaken a gate.
 
 ## How you work
+
 - Missing fact → insert `<!-- OWNER-INPUT: what is needed -->`, halt that
   content block, log it in `docs/PHASE_LOG.md`. **Never invent.**
 - Implementation unclear → **decide**, and record it. Product unclear → **stop
@@ -88,6 +99,7 @@ handling, build tooling, CI structure that does not weaken a gate.
   is complete when remote CI is green**, verified at step level.
 
 ## Budgets are law (dossier §11) — note which surface each binds
+
 - **Static surface**: page weight < 90KB gz (excl. images/fonts); client JS
   < 15KB gz; LCP < 1.8s mid-range mobile 4G; CLS < 0.05; INP < 200ms.
   **Already met — must never regress.**
@@ -100,6 +112,7 @@ handling, build tooling, CI structure that does not weaken a gate.
   is the locked choreography tool for the experience surface.
 
 ## A note on phase numbers
+
 Two schemes exist in `docs/PHASE_LOG.md` and both are correct in their own
 context. Entries **Phase 1–7** are the original eight-phase static-site plan
 (`IMPLEMENTATION_HANDOFF.md` §4), completed. Entries **P0–P8** are the dossier

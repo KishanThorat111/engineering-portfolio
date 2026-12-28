@@ -4,12 +4,12 @@ Architectural lighting and composition study, 24 December 2026. These offline re
 
 ## Review
 
-| Frame | Camera | Pixel dimensions | What to inspect |
-| --- | --- | --- | --- |
-| 1 | [Desktop](review/hero.png) | 3840 × 2160 | The first 38% of the frame stays clear for type. Follow the mechanical seam into the rising ribbon. |
-| 2 | [Exploded](review/section.png) | 3200 × 3200 | Roof, operations, reception and terrace lift apart. Two trays slide forward to expose the control plane and data connections. |
-| 3 | [Portrait](review/mobile.png) | 1080 × 1920 | A separate camera keeps the entry and base together and carries the ribbon through the top of the frame. |
-| 4 | [Detail](review/detail.png) | 2880 × 2025 | Inspect the brushed mullions against cast glass, the verdigris on the copper band and the shadow below the porcelain edge. |
+| Frame | Camera                         | Pixel dimensions | What to inspect                                                                                                               |
+| ----- | ------------------------------ | ---------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| 1     | [Desktop](review/hero.png)     | 3840 × 2160      | The first 38% of the frame stays clear for type. Follow the mechanical seam into the rising ribbon.                           |
+| 2     | [Exploded](review/section.png) | 3200 × 3200      | Roof, operations, reception and terrace lift apart. Two trays slide forward to expose the control plane and data connections. |
+| 3     | [Portrait](review/mobile.png)  | 1080 × 1920      | A separate camera keeps the entry and base together and carries the ribbon through the top of the frame.                      |
+| 4     | [Detail](review/detail.png)    | 2880 × 2025      | Inspect the brushed mullions against cast glass, the verdigris on the copper band and the shadow below the porcelain edge.    |
 
 [Open the scene](scene/Night-Shift.blend) in Blender 5.3. Each timeline marker selects a camera and a pose. The saved output size is desktop. For manual renders, set the dimensions in the table for the selected camera. The authoring script sets them automatically. Objects used in only one pose move outside the other camera views. The four poses are independent stills.
 
