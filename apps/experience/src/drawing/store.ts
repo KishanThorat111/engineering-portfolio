@@ -54,7 +54,7 @@ type State = {
 export const useDrawing = create<State>((set) => ({
   edge: null,
   tenant: null,
-  tenantState: 'pending',
+  tenantState: backendConfigured() ? 'pending' : 'none',
   tenantFailure: null,
   channel: 'waiting',
   presence: null,

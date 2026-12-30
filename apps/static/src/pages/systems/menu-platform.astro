@@ -2,10 +2,10 @@
 /**
  * /systems/menu-platform — the payments case study.
  *
- * Same template, same slots, same order as the other two. This file supplies
- * prose and diagrams only.
+ * Local product captures use a disposable PostgreSQL database and demo records.
  */
 import { getEntry } from 'astro:content';
+import ProductGallery from '../../components/ProductGallery.astro';
 import CaseStudyLayout from '../../layouts/CaseStudyLayout.astro';
 import MenuArchitecture from '../../components/diagrams/MenuArchitecture.astro';
 import MenuPaymentFlow from '../../components/diagrams/MenuPaymentFlow.astro';
@@ -13,21 +13,44 @@ import MenuPaymentFlow from '../../components/diagrams/MenuPaymentFlow.astro';
 const entry = await getEntry('systems', 'menu-platform');
 if (!entry) throw new Error('Missing content entry: systems/menu-platform');
 
-const SANITISATION =
-  'Demo or staging tenant only. No real restaurant name, logo, address, or phone number in ' +
-  'frame; no real payment identifiers; browser chrome cropped or a clean profile with no ' +
-  'bookmarks, extensions, or console visible.';
-
-const PENDING_GALLERY = [
-  'Screenshot 1 of 4 — the public menu as a diner sees it after scanning, mobile 390x844, with the category navigation and a few items visible.',
-  'Screenshot 2 of 4 — the restaurant dashboard menu editor, desktop 1440x900, showing categories and items.',
-  'Screenshot 3 of 4 — the QR card generator with a theme selected, desktop 1440x900. Use a demo tenant code, not a live one.',
-  'Screenshot 4 of 4 — the platform console tenant list, desktop 1440x900. Every tenant name and contact detail must be demo data.',
+const captures = [
+  {
+    id: 'diner',
+    width: 390,
+    height: 844,
+    title: 'The diner’s view',
+    alt: 'Mobile menu with a search field, category filters and a grid of drinks with prices',
+    caption:
+      'The table code opens the menu directly. Diners can search the dishes or filter them by category.',
+  },
+  {
+    id: 'editor',
+    width: 1440,
+    height: 900,
+    title: 'Menu editor',
+    alt: 'Restaurant dashboard showing the same drinks with price, image and availability controls',
+    caption:
+      'The restaurant can change a price or hide a sold-out dish without replacing the printed code.',
+  },
+  {
+    id: 'card',
+    width: 1440,
+    height: 900,
+    title: 'QR card generator',
+    alt: 'Card theme selector with the walnut design selected above a local demo QR code',
+    caption:
+      'The restaurant chooses the printed design. This example points to a local test address and cannot open a public menu.',
+  },
+  {
+    id: 'platform',
+    width: 1440,
+    height: 900,
+    title: 'Platform console',
+    alt: 'Administration console listing synthetic restaurants with trial status and plan controls',
+    caption:
+      'Platform administrators can review a restaurant’s plan and trial status separately from its menu.',
+  },
 ];
-
-const ownerInputMarkers = PENDING_GALLERY.map(
-  (asset) => `<!-- OWNER-INPUT: ${asset} ${SANITISATION} -->`,
-).join('\n');
 ---
 
 <CaseStudyLayout entry={entry}>
@@ -159,7 +182,7 @@ const ownerInputMarkers = PENDING_GALLERY.map(
     </p>
   </Fragment>
 
-  <Fragment slot="owner-input" set:html={ownerInputMarkers} />
+  <ProductGallery slot="gallery" folder="menu" captures={captures} />
 </CaseStudyLayout>
 
 <style>

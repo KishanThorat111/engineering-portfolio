@@ -93,6 +93,15 @@ html[data-scene] main {
   z-index: -1;
   pointer-events: none;
 }
+#world[data-state='preview'] {
+  background: center / 100% 100% url('/breakwater/portrait-preview.webp');
+}
+#inspect[aria-busy='true'] .expand {
+  display: none;
+}
+#inspect[aria-busy='true']::after {
+  content: 'Opening layers…';
+}
 #world[data-state='fallback'] {
   background: center/cover url('/breakwater/hero-still.webp');
 }

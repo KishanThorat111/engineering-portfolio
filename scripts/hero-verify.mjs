@@ -284,6 +284,13 @@ async function run(name, options) {
     await page.addInitScript(observe, name === 'fallback');
     const response = await page.goto(url, { waitUntil: 'domcontentloaded' });
     assert.equal(response?.status(), 200);
+    if (name === 'portrait') {
+      await page.waitForSelector('#world[data-state="preview"]');
+      await page.waitForFunction(() => window.lcp?.ms > 0);
+      await page.locator('#inspect:enabled').waitFor();
+      await shot(page, 'portrait-first-frame');
+      await page.touchscreen.tap(345, 530);
+    }
     await page.waitForSelector('#world:is([data-state="ready"], [data-state="fallback"])', {
       state: 'attached',
     });

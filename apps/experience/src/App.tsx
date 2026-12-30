@@ -18,6 +18,7 @@ import { LiveDocument } from './ui/Document.tsx';
 import { Arrival } from './ui/Arrival.tsx';
 import { Stations } from './ui/Stations.tsx';
 import { Estate } from './ui/Estate.tsx';
+import { backendConfigured } from './drawing/store.ts';
 import { COPY } from './content/copy.ts';
 import { useWorld } from './state/store.ts';
 import { LiveSocketSource, ReplaySource, type EventSource } from './live/source.ts';
@@ -145,6 +146,14 @@ export function App() {
     };
 
     void (async () => {
+      // Archived deployments have a recording but no control plane. Start
+      // playback directly and never send credentials to a retired endpoint.
+      if (location.pathname.startsWith('/live/archive/') && !backendConfigured()) {
+        setAssembly(1);
+        setBeat('recognition');
+        startReplay('Historical demonstration. The public control plane is retired.');
+        return;
+      }
       // A6: the edge answers first, and it answers without the VM.
       const edge = await api.readEdge();
       if (cancelled) return;
@@ -232,7 +241,16 @@ export function App() {
       sourceRef.current?.stop();
       sourceRef.current = null;
     };
-  }, [ingest, setSource, setEdge, setTenant, setProvisionError, setBeat, startColdOpen]);
+  }, [
+    ingest,
+    setSource,
+    setEdge,
+    setTenant,
+    setProvisionError,
+    setBeat,
+    setAssembly,
+    startColdOpen,
+  ]);
 
   /* --- the locked break-out choreography (§2.5) ----------------------- */
   useEffect(() => {
@@ -263,13 +281,24 @@ export function App() {
         already says in full. A visitor on a screen reader, a keyboard, or a
         device with no WebGL loses nothing.
       */}
-      {webgl ? (
-        <div className="scene-layer" aria-hidden="true">
-          <StationWorld />
+      <div className="station-tour">
+        <div className={webgl ? 'station-viewport' : 'station-static'}>
+          {webgl ? (
+            <>
+              <div className="scene-layer" aria-hidden="true">
+                <StationWorld />
+              </div>
+              <StationOverlays />
+            </>
+          ) : null}
+          {location.pathname.startsWith('/live/archive/') && !backendConfigured() && (
+            <a className="archive-return" href="/live/">
+              Historical replay · Browse recordings ↗
+            </a>
+          )}
         </div>
-      ) : null}
-      {webgl ? <StationOverlays /> : null}
-      {webgl ? <StationScroller /> : null}
+        {webgl ? <StationScroller /> : null}
+      </div>
       {/*
         The status bar sits above the document and stays there. It states what
         the page already knew — source, tenant, expiry, connections — in the
@@ -292,7 +321,9 @@ export function App() {
         so nothing changes for anyone who does not use the skip link.
       */}
       <main className="document" id="document" tabIndex={-1}>
-        <Arrival />
+        {backendConfigured() || !location.pathname.startsWith('/live/archive/') ? (
+          <Arrival />
+        ) : null}
         {tenant ? <Stations apiKey={tenant.apiKey} /> : null}
         <LiveDocument />
         {/* §2.8: the record comes AFTER operating the system, deliberately. */}

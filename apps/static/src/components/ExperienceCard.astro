@@ -171,31 +171,24 @@ const CONFIDENTIAL: Status = 'CONFIDENTIAL';
     background: var(--brand-ramp);
   }
 
-  /* The timeline form: two columns of tiles once the card is wide enough. */
   .experience-card--timeline {
-    container-type: inline-size;
+    padding: 0 0 var(--space-8);
+    border: none;
+    border-bottom: 1px solid var(--border);
+    background: none;
   }
-
-  @container (min-width: 640px) {
-    .experience-card--timeline .bullets {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: var(--space-3);
-    }
-
-    .experience-card--timeline .bullets li {
-      padding: var(--space-4) var(--space-4) var(--space-4) var(--space-8);
-      border: var(--border-width) solid var(--glass-edge);
-      border-radius: 12px;
-      background: rgb(5 7 12 / 0.45);
-    }
-
-    .experience-card--timeline .bullets li::before {
-      inset-inline-start: var(--space-4);
-      inset-block-start: calc(var(--space-4) + 0.7em);
-    }
+  .experience-card--timeline .bullets li {
+    font-size: 1rem;
+    max-width: 70ch;
+    color: #dce2e5;
   }
-
+  .experience-card--timeline .org {
+    font-size: 1rem;
+  }
+  .experience-card--timeline :is(h2, h3, h4) {
+    font-size: var(--text-xl);
+    letter-spacing: -0.04em;
+  }
   .note {
     padding-block-start: var(--space-4);
     border-block-start: var(--border-width) solid var(--glass-edge);

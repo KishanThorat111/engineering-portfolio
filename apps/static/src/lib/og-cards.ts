@@ -38,7 +38,7 @@ const STATIC_CARDS: OgCard[] = [
   },
   {
     slug: 'systems',
-    title: 'Three platforms at different stages',
+    title: 'What I built and how it runs',
     chips: [
       'Hospital production since Mar 2026',
       'Menu offline since Dec 2026',
@@ -47,17 +47,17 @@ const STATIC_CARDS: OgCard[] = [
   },
   {
     slug: 'experience',
-    title: 'Where the work has been, and what it was',
+    title: 'From operations to software engineering',
     chips: ['Professional experience', 'Freelance experience'],
   },
   {
     slug: 'engineering',
-    title: 'Judgement is the part worth reading',
+    title: 'The decisions behind the code',
     chips: ['Decision records', 'Disclosed limitations', 'Two things I got wrong'],
   },
   {
     slug: 'about',
-    title: 'I came to software from somewhere else',
+    title: `About ${SITE.name}`,
     chips: ['Electrical engineering', 'Operations', 'Teaching'],
   },
   {

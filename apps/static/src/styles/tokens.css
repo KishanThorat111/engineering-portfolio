@@ -30,32 +30,15 @@
  * meaning of isolation-cyan is not loosened but tightened.
  */
 :root {
-  /* --- Ground -------------------------------------------------------- */
-  /*
-   * Deeper than before. The old #0b0e14 sat too close to the raised surface
-   * for either to read as a distinct plane, so everything flattened into one
-   * grey. This gives the page real depth range: a ground, a raised plane for
-   * material, and an inset plane for things that are recessed INTO the page
-   * rather than floating above it — instruments, terminals, live readouts.
-   */
-  --bg: #0a0e15;
-  --bg-raised: #121722;
-  --bg-inset: #05070c;
-  --border: #1c2230;
-  --border-strong: #2b3345;
-
-  --text: #e9ecf3;
-  --text-muted: #98a1b3;
-  /*
-   * Lightened from #667085, which measured 3.89:1 on the page ground and 3.60:1
-   * on a raised surface — under the 4.5:1 minimum. It was carrying real text
-   * (stack lists, the "as of Jul 2026" qualifiers, post dates), not just
-   * decoration, so it was a genuine AA failure the moment the redesign started
-   * using it for content. This value clears 4.5:1 on all three grounds and is
-   * also the default link underline, where it clears the 3:1 non-text minimum
-   * comfortably.
-   */
-  --text-faint: #768095;
+  --bg: #09131d;
+  --bg-raised: #101f2b;
+  --bg-inset: #061019;
+  --border: #293945;
+  --border-strong: #41515c;
+  --text: #fbf7f0;
+  --text-muted: #c1cbd1;
+  --text-faint: #a1afb9;
+  --edge: 5.3vw;
 
   /* --- The register: colour means state, and only state --------------- */
   /**
@@ -69,7 +52,7 @@
    * of `--isolation` (cyan, whose meaning stays locked), and it clears 4.5:1 on
    * the ground, the inset, the raised surface and the plate scrim.
    */
-  --signal: #4c86ff;
+  --signal: #629aff;
   /** Built and not yet live. */
   --pending: #fbbf24;
   /** A tenancy boundary. Locked meaning (§12.1) — never decorative. */
@@ -89,26 +72,13 @@
   --accent-warm: var(--pending);
   --accent-danger: var(--fault);
 
-  /*
-   * THE BRAND RAMP — the home page's headline gradient, as tokens.
-   *
-   * Not a register entry and never a state: it is the site's signature, used
-   * where the site is speaking as itself — the headline's emphasis, the
-   * primary call to action's outline, the wordmark, the active navigation rule.
-   * It starts at blue and never passes through cyan, which belongs to tenancy
-   * boundaries alone. Every stop clears 5:1 on the ground.
-   */
-  --hue-blue: #4c86ff;
-  --hue-violet: #8b6cf6;
-  --hue-rose: #c86bbd;
-  --hue-ember: #f2875c;
-  --brand-ramp: linear-gradient(
-    90deg,
-    var(--hue-blue) 0%,
-    var(--hue-violet) 32%,
-    var(--hue-rose) 66%,
-    var(--hue-ember) 100%
-  );
+  /* Chapter accents are independent of the operational register. */
+  --copper: #f2bd92;
+  --hue-blue: #eac29e;
+  --hue-violet: var(--copper);
+  --hue-rose: #efb299;
+  --hue-ember: #edac78;
+  --brand-ramp: linear-gradient(90deg, var(--copper), #ebaf82);
 
   /* --- Typography ----------------------------------------------------- */
   --font-sans:
@@ -153,7 +123,7 @@
   --text-display: clamp(2.75rem, 7vw, 5rem);
   --text-mega: clamp(2rem, 4.5vw, 3.25rem);
   --leading-display: 1.02;
-  --tracking-display: -0.03em;
+  --tracking-display: -0.05em;
 
   /** Mono, tabular, for live figures. Numbers must not reflow as they change. */
   --text-metric: clamp(1.75rem, 3.4vw, 2.25rem);
@@ -178,8 +148,8 @@
   --space-32: 8rem;
 
   /* --- Layout --------------------------------------------------------- */
-  --max-width: 1120px;
-  --wide-width: 1400px;
+  --max-width: 80rem;
+  --wide-width: 90rem;
   --prose-width: 720px;
   --measure: 72ch;
 
@@ -210,22 +180,12 @@
   --surface-instrument: color-mix(in srgb, var(--bg-raised) 78%, transparent);
   --border-instrument: color-mix(in srgb, var(--signal) 22%, var(--border));
 
-  /*
-   * GLASS — the material of every page beyond the home page.
-   *
-   * The inner pages speak the home page's language without its image world:
-   * the plates, the stage and the rail belong to `/` alone, and station-check
-   * fails the build if any of them appears anywhere else. What they share is
-   * the palette, the type, the ramp and this: a translucent raised plane over
-   * the page's own ambient light, with a hairline edge. It composites darker
-   * than --bg-raised, so every text pairing the contrast gate asserts on the
-   * raised surface holds on it.
-   */
-  --glass-bg: rgb(16 20 30 / 0.62);
-  --glass-edge: rgb(255 255 255 / 0.08);
-  --glass-edge-strong: rgb(255 255 255 / 0.16);
-  --radius-lg: 14px;
-  --radius-xl: 20px;
+  /* Legacy component tokens now resolve to solid surfaces and fine rules. */
+  --glass-bg: var(--bg-raised);
+  --glass-edge: var(--border);
+  --glass-edge-strong: var(--border-strong);
+  --radius-lg: 3px;
+  --radius-xl: 4px;
 
   /* --- Motion --------------------------------------------------------- */
   --ease-out: cubic-bezier(0.2, 0, 0, 1);
@@ -239,6 +199,13 @@
    * every control in the colour that elsewhere means "this is running in a
    * hospital right now". Focus is an interface state, not a system state.
    */
-  --focus: #a5f3fc;
+  --focus: #f2bd92;
   --focus-ring: 2px solid var(--focus);
+}
+@media screen {
+  :root {
+    font-size: clamp(16px, 1.04vw, 32px);
+    --weight-semibold: 560;
+    --text-mega: clamp(2.15rem, 3.8vw, 3.6rem);
+  }
 }

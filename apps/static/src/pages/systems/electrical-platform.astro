@@ -7,6 +7,7 @@
  * programme rather than the feature set is the content.
  */
 import { getEntry } from 'astro:content';
+import ProductGallery from '../../components/ProductGallery.astro';
 import CaseStudyLayout from '../../layouts/CaseStudyLayout.astro';
 import ElectricalArchitecture from '../../components/diagrams/ElectricalArchitecture.astro';
 import ElectricalTestTiers from '../../components/diagrams/ElectricalTestTiers.astro';
@@ -14,20 +15,35 @@ import ElectricalTestTiers from '../../components/diagrams/ElectricalTestTiers.a
 const entry = await getEntry('systems', 'electrical-platform');
 if (!entry) throw new Error('Missing content entry: systems/electrical-platform');
 
-const SANITISATION =
-  'Staging tenant only. No real organisation name, logo, address, or staff name in frame; no ' +
-  'real asset identifiers; browser chrome cropped or a clean profile with no bookmarks, ' +
-  'extensions, or console visible.';
-
-const PENDING_GALLERY = [
-  'Screenshot 1 of 3 — an electrical inspection checklist mid-submission, mobile 390x844, showing a template item marked faulty.',
-  'Screenshot 2 of 3 — the public fault-report flow as a guest sees it after scanning a location code, mobile 390x844.',
-  'Screenshot 3 of 3 — the asset registry with an asset in a faulty state, desktop 1440x900, staging data only.',
+const captures = [
+  {
+    id: 'inspection',
+    width: 390,
+    height: 844,
+    title: 'A fault during inspection',
+    alt: 'Mobile checklist with lighting marked faulty and a note about a flickering ceiling light',
+    caption:
+      'The electrician can describe a fault against the checklist item while the rest of the inspection stays open.',
+  },
+  {
+    id: 'guest',
+    width: 390,
+    height: 844,
+    title: 'Reporting a fault from the ward',
+    alt: 'Guest form for Ward 1 with Electrical Fault selected, an optional description and a send button',
+    caption:
+      'The scanned code supplies the location. A guest can select a problem and send the report without entering contact details.',
+  },
+  {
+    id: 'assets',
+    width: 1440,
+    height: 900,
+    title: 'Finding faulty equipment',
+    alt: 'Asset registry with a ward ceiling light marked faulty alongside equipment under maintenance and in service',
+    caption:
+      'The registry pairs each asset with its location, condition and maintenance status. The identifiers here belong to the demo tenant.',
+  },
 ];
-
-const ownerInputMarkers = PENDING_GALLERY.map(
-  (asset) => `<!-- OWNER-INPUT: ${asset} ${SANITISATION} -->`,
-).join('\n');
 ---
 
 <CaseStudyLayout entry={entry}>
@@ -163,7 +179,7 @@ const ownerInputMarkers = PENDING_GALLERY.map(
     </p>
   </Fragment>
 
-  <Fragment slot="owner-input" set:html={ownerInputMarkers} />
+  <ProductGallery slot="gallery" folder="electrical" captures={captures} />
 </CaseStudyLayout>
 
 <style>

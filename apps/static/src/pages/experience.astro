@@ -17,7 +17,7 @@
  *     career in order, each a link to its section, so the whole arc is on the
  *     first screen;
  *   - the roles as a timeline — the period set large on the left, held in
- *     view while the role is read, and the role's bullets as tiles;
+ *     view while the role is read, and the role's work in a reading column;
  *   - "What transferred" beside the home page's last frame, the path through
  *     the city, labelled with the same three stages;
  *   - a way on at the end.
@@ -71,8 +71,8 @@ const groups = CV_GROUPS.map((group) => {
 
 /**
  * The career in order, oldest first: where it started, then the two groups
- * by the date each began. Three stops, so the rail, the hero's three deck
- * panels and plate 10's three path points each carry one.
+ * by the date each began. Three stops, so the linked rail
+ * and plate 10's three path points each carry one.
  */
 const journey = [
   {
@@ -94,45 +94,6 @@ const journey = [
       href: `#${group.id}`,
       now: group.to === 'Present',
     })),
-];
-
-/*
- * The same stages on the screens plate 06 draws, as the home page writes its
- * live panels there: the whole span on the ring's screen, one stage on each
- * of the deck's three panels, oldest on the left (on a wide screen, where the
- * headline covers the first panel, the two after it). Read from `journey`, so they
- * cannot disagree with the career line beneath. Screen bounds measured off the
- * plate (percent of its width and height).
- */
-const DECK = [
-  { x: 23.4, w: 12.2 },
-  { x: 40.8, w: 17.7 },
-  { x: 63.2, w: 13.3 },
-] as const;
-const first = journey[0]!.when.split(' – ')[0]!;
-const last = journey[journey.length - 1]!.when.split(' – ')[1]!;
-const heroScreens = [
-  {
-    x: 44.6,
-    y: 30.4,
-    w: 10.6,
-    h: 11.4,
-    kicker: `${journey.length} stages`,
-    title: `${first} – ${last}`,
-    short: `${first}\n– ${last === 'Present' ? 'now' : last.slice(-4)}`,
-  },
-  ...journey.map((stage, i) => ({
-    ...DECK[i]!,
-    y: 53.6,
-    h: 11,
-    kicker: stage.when,
-    title: stage.what,
-    short: stage.when.split(' – ')[0]!.replace(/^\D+/, ''),
-    now: stage.now,
-    // On a wide screen the headline ends over this panel; the ring's span
-    // still starts the line there, and the career line below lists it.
-    narrowOnly: i === 0,
-  })),
 ];
 
 /*
@@ -159,9 +120,9 @@ const pathTags = journey.map((stage, i) => {
   <PageHero
     index="02"
     label="Experience"
-    art={{ plate: 'live', focus: '50% 38%', focusNarrow: '50% 34%', screens: heroScreens }}
+    art={{ plate: 'live', focus: '50% 38%', focusNarrow: '50% 34%' }}
   >
-    <Fragment slot="title">Where the work has been, and <em>what it was</em></Fragment>
+    <Fragment slot="title">From operations to <em>software engineering.</em></Fragment>
     <p slot="lede">{description}</p>
   </PageHero>
 
@@ -278,17 +239,8 @@ const pathTags = journey.map((stage, i) => {
 
   <section class="band">
     <div class="container-wide">
-      <SectionHeader
-        index="04"
-        kicker="Also built"
-        title="Smaller things, still shipped"
-        emphasis="still shipped"
-      />
-      <p class="strip-note">
-        No case studies behind these — each is real work with its own status, stated as checked on
-        12 Dec 2026, and listing them apart is more honest than ranking them beside the three case
-        studies.
-      </p>
+      <SectionHeader index="04" kicker="Also built" title="Other projects" emphasis="projects" />
+      <p class="strip-note">Project status as of 12 Dec 2026.</p>
       <ul class="strip">
         {
           MORE_SYSTEMS.map((system, index) => (
@@ -349,14 +301,12 @@ const pathTags = journey.map((stage, i) => {
 
   /* ── The career line ──────────────────────────────────────────────── */
   /*
-   * Three stops on one ramp-coloured rail, oldest on the left. It rises into
-   * the foot of the opening on a wide screen, so the arc of the career is on
-   * the first screen; each stop is a link to its section.
+   * Three stops on one ramp-coloured rail, oldest on the left. Each stop links to its section.
    */
   .journey {
     position: relative;
     z-index: 1;
-    margin-block-start: calc(-1 * var(--space-12));
+    margin-block-start: var(--space-6);
   }
 
   .journey-line {
@@ -366,12 +316,7 @@ const pathTags = journey.map((stage, i) => {
     margin: 0;
     padding: var(--space-4);
     list-style: none;
-    background: var(--glass-bg);
-    border: var(--border-width) solid var(--glass-edge);
-    border-radius: var(--radius-xl);
-    -webkit-backdrop-filter: blur(14px);
-    backdrop-filter: blur(14px);
-    box-shadow: 0 30px 80px -50px rgb(0 0 0 / 0.9);
+    border-bottom: 1px solid var(--border);
   }
 
   @media (min-width: 860px) {
@@ -425,6 +370,7 @@ const pathTags = journey.map((stage, i) => {
     align-items: center;
     height: 100%;
     padding: var(--space-4) var(--space-6);
+    overflow-wrap: anywhere;
     border-radius: var(--radius-lg);
     background-image: none;
     color: var(--text);
@@ -479,6 +425,7 @@ const pathTags = journey.map((stage, i) => {
   @media (min-width: 860px) {
     .stop a {
       grid-template-columns: 1fr;
+      grid-template-rows: auto auto auto 1fr;
       row-gap: var(--space-2);
       align-items: start;
     }
@@ -539,7 +486,6 @@ const pathTags = journey.map((stage, i) => {
     border: 2px solid var(--hue-violet);
     border-radius: 50%;
     background: var(--bg);
-    box-shadow: 0 0 14px rgb(139 108 246 / 0.55);
   }
 
   .when {
@@ -548,15 +494,15 @@ const pathTags = journey.map((stage, i) => {
     align-items: baseline;
     gap: 0 var(--space-2);
     margin: 0;
-    font-family: var(--font-mono);
+    font-family: var(--font-sans);
     font-variant-numeric: tabular-nums;
   }
 
   .when-from {
     font-size: var(--text-xl);
     font-weight: var(--weight-medium);
-    letter-spacing: -0.02em;
-    color: var(--text);
+    letter-spacing: -0.04em;
+    color: var(--copper);
   }
 
   .when-to {
@@ -608,7 +554,7 @@ const pathTags = journey.map((stage, i) => {
 
     .role-when {
       position: sticky;
-      inset-block-start: 6.5rem;
+      inset-block-start: 2rem;
       text-align: end;
     }
 
@@ -674,7 +620,7 @@ const pathTags = journey.map((stage, i) => {
     aspect-ratio: 4 / 3;
     border: var(--border-width) solid var(--glass-edge);
     border-radius: var(--radius-xl);
-    box-shadow: 0 40px 90px -50px rgb(139 108 246 / 0.6);
+    box-shadow: 0 40px 90px -50px rgb(210 164 128 / 0.6);
     container-type: inline-size;
   }
 
@@ -722,8 +668,8 @@ const pathTags = journey.map((stage, i) => {
     border-radius: 50%;
     background: #fff;
     box-shadow:
-      0 0 0 2px rgb(124 146 255 / 0.55),
-      0 0 14px 3px rgb(139 108 246 / 0.75);
+      0 0 0 2px rgb(236 180 134 / 0.55),
+      0 0 14px 3px rgb(210 164 128 / 0.75);
   }
 
   .path-tag--now .path-dot {
@@ -793,7 +739,7 @@ const pathTags = journey.map((stage, i) => {
 
   @media (min-width: 768px) {
     .strip {
-      grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: var(--space-6);
     }
   }
@@ -801,33 +747,12 @@ const pathTags = journey.map((stage, i) => {
   .strip-card {
     position: relative;
     height: 100%;
-    padding: var(--space-6) var(--space-6) var(--space-6);
+    padding: var(--space-6) 0;
     display: flex;
     flex-direction: column;
     gap: var(--space-3);
-    background: var(--glass-bg);
-    border: var(--border-width) solid var(--glass-edge);
-    border-radius: var(--radius-lg);
-    transition:
-      border-color var(--duration-transition) var(--ease-out),
-      box-shadow var(--duration-transition) var(--ease-out);
+    border-block-start: 1px solid var(--border-strong);
   }
-
-  .strip-card::before {
-    content: '';
-    position: absolute;
-    inset-inline: var(--space-6);
-    inset-block-start: -1px;
-    height: 1px;
-    background: var(--brand-ramp);
-    opacity: 0.5;
-  }
-
-  .strip-card:hover {
-    border-color: var(--glass-edge-strong);
-    box-shadow: 0 24px 60px -36px rgb(139 108 246 / 0.5);
-  }
-
   .strip-no {
     font-family: var(--font-mono);
     font-size: var(--text-lg);
@@ -844,7 +769,7 @@ const pathTags = journey.map((stage, i) => {
     font-size: var(--text-xs);
     text-transform: uppercase;
     letter-spacing: 0.1em;
-    color: var(--accent-warm);
+    color: var(--copper);
   }
 
   .strip-status {
@@ -884,7 +809,7 @@ const pathTags = journey.map((stage, i) => {
     background: var(--glass-bg);
     background-image: radial-gradient(
       70% 120% at 100% 0%,
-      rgb(139 108 246 / 0.12),
+      rgb(210 164 128 / 0.12),
       transparent 60%
     );
     border: var(--border-width) solid var(--glass-edge);

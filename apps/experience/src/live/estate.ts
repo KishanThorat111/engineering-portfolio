@@ -53,12 +53,10 @@ export const DEMO_NODE: EstateNode = {
   name: 'This demonstration plane',
   statusLabel: 'LIVE — DEMO',
   url: '/live/',
-  summary:
-    'The system you have been inside. A real multi-tenant control plane built to be attacked, ' +
-    'with nothing real behind it. It is the smallest system here.',
+  summary: 'A multi-tenant control plane for testing tenant isolation with demonstration data.',
   limitations: [
-    'A single VM. When it is down, it is down, and this page says so rather than pretending.',
-    'Every tenant it creates is destroyed on a TTL, so nothing here accumulates.',
+    'The control plane depended on a single virtual machine.',
+    'A scheduled job deleted temporary tenant data after expiry.',
   ],
   attackable: true,
   liveSignal: true,

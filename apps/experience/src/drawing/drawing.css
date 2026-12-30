@@ -1,18 +1,5 @@
-/*
- * THE WORKING DRAWING — the public /live/ (S15).
- *
- * Paper, ink and one rule per colour:
- *   ink       everything the system has touched
- *   pencil    what it has not (lines only — never text, which uses ink-3)
- *   cyan      the tenant boundary, and nothing else
- *   vermilion a refusal the system made, and nothing else
- *   green     a genuinely LIVE status, and nothing else
- *   violet    the KT mark only, for continuity with the rest of the site
- *
- * Contrast on paper, measured: ink 15.5:1, ink-2 7.4, ink-3 4.6, cyan 5.1,
- * vermilion 5.3, green 5.0, violet 6.2. Pencil (2.2) is never used for text.
- */
-
+/* Recorded demonstrations use the portfolio palette. The drawing register
+   reserves cyan for isolation, red for refusal and green for a live channel. */
 @font-face {
   font-family: 'Inter Variable';
   font-style: normal;
@@ -30,21 +17,21 @@
 }
 
 :root {
-  --paper: #f3f0e8;
-  --ink: #17191c;
-  --ink-2: #4a4e54;
-  --ink-3: #686c71;
-  --pencil: #a9a395;
-  --rule: #cdc7ba;
-  --cyan: #00707f;
-  --red: #b4361a;
-  --green: #2c7448;
-  --violet: #5b3fc4;
+  --paper: #09131d;
+  --ink: #fbf7f0;
+  --ink-2: #c1cbd1;
+  --ink-3: #a2b1bb;
+  --pencil: #748590;
+  --rule: #394955;
+  --cyan: #67e8f9;
+  --red: #ff937b;
+  --green: #88dbab;
+  --copper: #f2bd92;
   --sans: 'Inter Variable', Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace;
   --gutter: clamp(16px, 4vw, 56px);
   --draft: 0.48s;
-  color-scheme: light;
+  color-scheme: dark;
 }
 
 *,
@@ -61,8 +48,7 @@ html {
 body {
   margin: 0;
   background-color: var(--paper);
-  /* The paper's tooth: a fixed, faint grain. Static set dressing — it never moves. */
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.09 0 0 0 0 0.09 0 0 0 0 0.1 0 0 0 0.045 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-image: radial-gradient(ellipse 66% 640px at 84% top, #1c3343, transparent);
   color: var(--ink);
   font-family: var(--sans);
   font-size: 16px;
@@ -118,7 +104,7 @@ pre,
 }
 
 .dw {
-  max-width: 1560px;
+  max-width: 1720px;
   margin: 0 auto;
   padding: 0 var(--gutter) 48px;
 }
@@ -129,8 +115,8 @@ pre,
   display: flex;
   align-items: center;
   gap: 18px;
-  padding: 18px 0;
-  border-bottom: 1px solid var(--ink);
+  padding: 28px 0;
+  border-bottom: 1px solid var(--rule);
   font-size: 14px;
 }
 
@@ -142,13 +128,32 @@ pre,
   font-weight: 560;
 }
 
-.hd__kt,
+.hd__logo {
+  width: 52px;
+}
+.hd a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+.hd a:hover {
+  color: var(--copper);
+}
+.jump-sheet {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  justify-self: start;
+  font-weight: 550;
+  color: var(--copper);
+}
+
 .tb__kt {
   display: inline-grid;
   place-items: center;
   width: 28px;
   height: 28px;
-  border: 1.5px solid var(--violet);
+  border: 1.5px solid var(--copper);
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.04em;
@@ -174,9 +179,9 @@ pre,
 .intro {
   display: grid;
   grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-  gap: 18px 56px;
+  gap: 18px 4vw;
   align-items: end;
-  padding: clamp(36px, 7vw, 88px) 0 clamp(28px, 4vw, 44px);
+  padding: clamp(32px, 4.2vw, 68px) 0 2rem;
 }
 
 .eyebrow {
@@ -186,15 +191,15 @@ pre,
   font-weight: 600;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: var(--ink-2);
+  color: var(--copper);
 }
 
 .intro h1 {
   margin: 0;
   font-size: clamp(36px, 5.4vw, 76px);
   line-height: 1.02;
-  font-weight: 300;
-  letter-spacing: -0.028em;
+  font-weight: 540;
+  letter-spacing: -0.056em;
   text-wrap: balance;
 }
 
@@ -323,7 +328,7 @@ pre,
   gap: 2px;
   padding: 12px 14px 13px;
   border: 1px solid var(--rule);
-  border-bottom-color: var(--ink);
+  border-bottom-color: var(--rule);
   margin-right: -1px;
   text-decoration: none;
   min-height: 48px;
@@ -331,13 +336,13 @@ pre,
 }
 
 .sheets a:hover {
-  background: rgb(23 25 28 / 0.035);
+  background: rgb(240 220 200 / 0.055);
 }
 
 .sheets a[aria-current='page'] {
-  border-color: var(--ink);
-  border-bottom-color: transparent;
-  background: var(--paper);
+  border-color: var(--copper);
+  background: #26313a;
+  color: var(--copper);
   position: relative;
   z-index: 1;
 }
@@ -362,7 +367,7 @@ pre,
 .frame {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 330px;
-  border: 1px solid var(--ink);
+  border: 1px solid var(--rule);
   background: var(--paper);
 }
 
@@ -696,7 +701,7 @@ svg text {
   font-weight: 540;
   min-height: 48px;
   padding: 12px 22px;
-  border-radius: 1px;
+  border-radius: 2rem;
   cursor: pointer;
   transition:
     background-color 0.2s ease,
@@ -710,7 +715,8 @@ svg text {
 }
 
 .act__primary:hover:not(:disabled) {
-  background: #000;
+  background: var(--copper);
+  border-color: var(--copper);
 }
 
 .act__secondary {
@@ -720,7 +726,7 @@ svg text {
 }
 
 .act__secondary:hover:not(:disabled) {
-  background: rgb(23 25 28 / 0.05);
+  background: rgb(240 220 200 / 0.085);
 }
 
 .act__primary:disabled,
@@ -1114,7 +1120,7 @@ h3 .tb__sub {
  */
 
 .provenance {
-  grid-column: 1 / -1;
+  align-self: center;
   margin: 0;
   font-size: 13px;
   color: var(--ink-2);
@@ -1253,7 +1259,7 @@ h3 .tb__sub {
   margin: 0 0 8px;
   padding: 12px 14px;
   border-left: 2px solid var(--ink);
-  background: rgb(23 25 28 / 0.035);
+  background: rgb(240 220 200 / 0.055);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   font-size: 12px;
@@ -1435,14 +1441,61 @@ h3 .tb__sub {
   }
 
   .sheets__no,
-  .sheets__name {
+  .sheets__i {
     display: none;
   }
 
-  .sheets__i {
+  .sheets__name {
     display: block;
-    font-family: var(--mono);
+    font-size: 13px;
+    line-height: 1.25;
+  }
+  .sheets__set ol {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin: 0;
+    gap: 4px;
+  }
+  .sheets a {
+    align-items: center;
+    padding: 6px 4px;
+    min-height: 46px;
+    margin: 0;
+  }
+  .hd__logo {
+    width: 42px;
+  }
+  .hd {
+    gap: 12px;
+  }
+  .hd__mark span {
+    display: none;
+  }
+  .hd__back {
+    margin-left: auto;
+  }
+  .hd a {
+    font-size: 13px;
+  }
+  .intro h1 {
+    font-size: clamp(37px, 9.4vw, 57px);
+  }
+  .jump-sheet {
     font-size: 14px;
+  }
+  .setout .status {
+    margin-left: 0;
+  }
+  .setout {
+    justify-content: space-between;
+  }
+  .setout .so__label {
+    display: none;
+  }
+  .so__value {
+    font-size: 11px;
+  }
+  .status__word {
+    color: var(--copper);
   }
 
   .frame__field {
@@ -1578,7 +1631,37 @@ h3 .tb__sub {
   }
 }
 
+@media (min-width: 720px) {
+  .jump-sheet {
+    grid-area: 3 / 2;
+    justify-self: start;
+  }
+  .provenance {
+    grid-area: 3 / 1;
+  }
+}
+@media (min-width: 720px) and (max-width: 1099px) {
+  .jump-sheet,
+  .provenance {
+    grid-area: auto;
+  }
+}
 @media print {
+  :root {
+    color-scheme: light;
+    --paper: #fff;
+    --ink: #15191b;
+    --ink-2: #303537;
+    --ink-3: #474c50;
+    --cyan: #00707f;
+    --red: #b4361a;
+    --copper: #754018;
+    --green: #2c7448;
+    --rule: #888;
+  }
+  .jump-sheet {
+    display: none;
+  }
   .hd__back,
   .act,
   .skip,

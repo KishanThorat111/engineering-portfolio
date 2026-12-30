@@ -100,7 +100,7 @@ async function page(viewport, options = {}) {
   const api = [];
   const errors = [];
   p.on('request', (r) => {
-    if (/\/(v1|health|r)\//.test(new URL(r.url()).pathname)) api.push(r.url());
+    if (/\/(v1|health|r|cdn-cgi)\//.test(new URL(r.url()).pathname)) api.push(r.url());
   });
   p.on('pageerror', (e) => errors.push(String(e)));
   return { p, api, errors, context };
@@ -247,6 +247,12 @@ try {
       await p.goto(`${BASE}${path}`, { waitUntil: 'load' });
       await recordedReady(p);
       await p.waitForTimeout(300);
+      const named = await p
+        .locator('.sheets__name')
+        .evaluateAll(
+          (names) => names.filter((el) => el.innerText.trim() && el.getClientRects().length).length,
+        );
+      check(named === 8, `${w}×${h} ${path}: all eight sheets have visible names`);
       const overflow = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
       check(overflow <= 0, `${w}×${h} ${path}: no horizontal overflow (${overflow}px)`);
       await context.close();
@@ -334,9 +340,31 @@ try {
 
   console.log('live-verify: the archive and retired URLs');
   {
-    const { p, context } = await page({ width: 1280, height: 900 });
+    const { p, api, errors, context } = await page({ width: 1280, height: 900 });
     const archive = await p.goto(`${BASE}/live/archive/`, { waitUntil: 'load' });
     await p.waitForTimeout(1500);
+    check(
+      await p.locator('.archive-return').isVisible(),
+      'archive offers a visible route to the recordings',
+    );
+    check(
+      api.length === 0 && errors.length === 0,
+      'archive opens in replay without probing a retired service',
+    );
+    await p.locator('#document').evaluate((el) => el.scrollIntoView({ behavior: 'instant' }));
+    const bottom = await p
+      .locator('.station-viewport')
+      .evaluate((el) => el.getBoundingClientRect().bottom);
+    check(bottom <= 1, 'the final station clears the transcript');
+    check(
+      (await p.locator('#document .panel-arrival').count()) === 0,
+      'no pending provisioning panel in the historical transcript',
+    );
+    const status = await p.locator('.estate-node-demo .estate-status').innerText();
+    check(
+      status.toLowerCase() === 'recorded demonstration',
+      'archived demo node carries recorded status',
+    );
     check(archive?.status() === 200, '/live/archive/ serves');
     check((await p.locator('#root *').count()) > 0, '/live/archive/ mounts the preserved world');
     const alias = await p.goto(`${BASE}/live/duplicates/`, { waitUntil: 'load' });

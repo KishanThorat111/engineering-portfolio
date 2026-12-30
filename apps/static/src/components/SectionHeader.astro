@@ -115,25 +115,13 @@ const parts =
 
   em {
     font-style: normal;
-    color: var(--hue-violet);
+    color: var(--copper);
   }
-
-  @supports ((-webkit-background-clip: text) or (background-clip: text)) {
-    em {
-      background-image: var(--brand-ramp);
-      -webkit-background-clip: text;
-      background-clip: text;
-      -webkit-text-fill-color: transparent;
-      -webkit-box-decoration-break: clone;
-      box-decoration-break: clone;
-    }
-  }
-
-  @media (forced-colors: active) {
-    em {
-      background: none;
-      -webkit-text-fill-color: CanvasText;
-      color: CanvasText;
-    }
+  .kicker,
+  .no {
+    color: var(--copper);
+    font-family: var(--font-sans);
+    font-weight: 600;
+    letter-spacing: 0.14em;
   }
 </style>

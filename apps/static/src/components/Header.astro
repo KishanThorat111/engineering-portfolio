@@ -1,29 +1,13 @@
 ---
 import { SITE } from '../config/site';
 
-/*
- * Navigation carries only destinations that exist. Blueprint §2 specifies five
- * internal items — Systems · Experience · Engineering · About · CV — and they
- * join this list as their routes ship: About and CV in Phase 3, Systems in
- * Phase 5, Experience and Engineering in Phase 6. The constitution forbids
- * links to pages that do not exist, and the CI link gate enforces it.
- *
- * GitHub and LinkedIn were carried here in Phase 1 only because nothing
- * internal existed yet. Phase 1 recorded that they move to footer-only once
- * internal items land; that has now happened, and the footer still carries
- * both (blueprint §2 puts them there).
- */
-/*
- * A case study or CV may be the first page a reader opens. Keep the static
- * work index directly accessible and label the recording before navigation.
- */
 const navLinks = [
   { label: 'Work', href: '/work/' },
-  { label: 'Systems', href: '/systems' },
-  { label: 'Experience', href: '/experience' },
-  { label: 'Engineering', href: '/engineering' },
-  { label: 'About', href: '/about' },
-  { label: 'CV', href: '/cv' },
+  { label: 'Systems', href: '/systems/' },
+  { label: 'Experience', href: '/experience/' },
+  { label: 'Engineering', href: '/engineering/' },
+  { label: 'About', href: '/about/' },
+  { label: 'CV', href: '/cv/' },
   { label: 'Recorded demo', href: '/live/' },
 ];
 
@@ -43,44 +27,21 @@ const isCurrent = (href: string) => {
 
 <header class="site-header">
   <div class="header-inner">
-    {
-      /*
-        THE WORDMARK. A monogram tile outlined in the brand ramp, then the name.
-        The tile and the full stop are decorative and hidden from assistive
-        technology, so the link's accessible name is exactly the visible name
-        and WCAG's label-in-name holds.
-      */
-    }
-    <a class="brand" href="/">
-      <span class="brand__mark" aria-hidden="true">KT</span>
-      <span class="brand__name"
-        >{SITE.name}<span class="brand__dot" aria-hidden="true">.</span></span
-      >
+    <a class="brand" href="/" aria-label={SITE.name + ' home'}>
+      <svg viewBox="0 0 62 38" fill="currentColor" aria-hidden="true">
+        <path d="M5 2h6v15L24 2h7L17 19l16 17h-8L11 21v15H5ZM30 2h25v6H45v28h-6V8H30z"></path>
+        <path fill="#edb286" d="M53 30h6v6h-6z"></path>
+      </svg>
     </a>
-
     <button
-      type="button"
       class="nav-toggle"
+      type="button"
+      data-nav-toggle
       aria-expanded="false"
       aria-controls="site-nav"
-      data-nav-toggle
     >
-      <span class="visually-hidden">Menu</span>
-      <svg
-        width="20"
-        height="20"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="1.5"
-        stroke-linecap="round"
-        aria-hidden="true"
-      >
-        <line class="bar-top" x1="4" y1="8" x2="20" y2="8"></line>
-        <line class="bar-bottom" x1="4" y1="16" x2="20" y2="16"></line>
-      </svg>
+      Menu <span aria-hidden="true"></span>
     </button>
-
     <nav id="site-nav" class="site-nav" aria-label="Site">
       <ul>
         {
@@ -92,347 +53,155 @@ const isCurrent = (href: string) => {
             </li>
           ))
         }
-        <li class="site-nav__cta">
-          <a class="contact-cta" href={`mailto:${SITE.email}`}>
-            Contact <span class="contact-cta__arrow" aria-hidden="true">→</span>
-          </a>
+        <li>
+          <a class="contact-cta" href={`mailto:${SITE.email}`}
+            >Get in touch <span aria-hidden="true">↗</span></a
+          >
         </li>
       </ul>
     </nav>
   </div>
 </header>
-
 <style>
-  /*
-   * THE HEADER, IN THE HOME PAGE'S OWN LANGUAGE.
-   *
-   * It was a flat bar with grey sans links and a filled green button — the one
-   * part of the site still speaking the generic dark-template dialect the home
-   * page had moved away from, with a green that meant "running in production"
-   * on a link that is nothing of the kind.
-   *
-   * Now: pinned to the top on a frosted, translucent ground so the artwork
-   * reads through it as you scroll; links in the monospaced capitals the home
-   * page uses for its eyebrows; the current page marked by a hairline in the
-   * brand ramp; and Contact as a ramp-outlined pill — the same gesture as the
-   * home page's primary call to action, at header scale.
-   */
   .site-header {
-    position: sticky;
-    top: 0;
-    z-index: 40;
-    background: rgb(10 14 21 / 0.84);
-    -webkit-backdrop-filter: blur(18px) saturate(150%);
-    backdrop-filter: blur(18px) saturate(150%);
-    border-block-end: 1px solid rgb(255 255 255 / 0.06);
+    position: relative;
+    z-index: 5;
+    background: var(--bg);
   }
-
-  /* No backdrop blur means no translucency: the ground goes solid so the links
-     never lose contrast over a bright plate scrolling beneath. Safari before
-     18 has the blur under its prefix only, so either spelling counts. */
-  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-    .site-header {
-      background: var(--bg);
-    }
-  }
-
-  /* The ramp as a hairline under the bar, fading out at both ends. */
-  .site-header::after {
-    content: '';
-    position: absolute;
-    inset-inline: 0;
-    inset-block-end: -1px;
-    height: 1px;
-    background: var(--brand-ramp);
-    opacity: 0.45;
-    mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
-    pointer-events: none;
-  }
-
-  /*
-   * Full width, with the home stage's own 4.8% margin, so the wordmark sits
-   * exactly above the headline's left edge instead of 186px inside it. The
-   * reading column on inner pages stays at its measure; a bar wider than the
-   * text it heads is the normal shape of a site header.
-   */
   .header-inner {
+    padding-inline: var(--edge);
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: var(--space-4);
-    min-height: 4rem;
-    position: relative;
-    padding-inline: clamp(1rem, 4.8vw, 7rem);
+    min-height: clamp(5rem, 8.5vw, 8rem);
   }
-
-  /* ── Wordmark ──────────────────────────────────────────────────── */
   .brand {
-    display: inline-flex;
+    width: clamp(3rem, 4.1vw, 4.5rem);
+    display: grid;
     align-items: center;
-    gap: 0.75rem;
-    color: var(--text);
-    text-decoration: none;
+    min-height: 44px;
+    margin-left: -0.3rem;
   }
-
-  .brand__mark {
-    display: inline-grid;
-    place-items: center;
-    width: 2rem;
-    height: 2rem;
-    border: 1px solid transparent;
-    border-radius: 0.6rem;
-    background:
-      linear-gradient(rgb(12 14 24), rgb(12 14 24)) padding-box,
-      var(--brand-ramp) border-box;
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
-    font-weight: 600;
-    letter-spacing: 0.04em;
-    color: var(--text);
-    transition: box-shadow var(--duration-micro) var(--ease-out);
-  }
-
-  .brand:hover .brand__mark {
-    box-shadow: 0 0 18px rgb(139 108 246 / 0.35);
-  }
-
-  .brand__name {
-    font-size: 1.05rem;
-    font-weight: var(--weight-semibold);
-    letter-spacing: -0.01em;
-  }
-
-  .brand__dot {
-    color: var(--hue-violet);
-  }
-
-  /* ── Menu toggle ───────────────────────────────────────────────── */
-  .nav-toggle {
-    display: none;
-    background: rgb(255 255 255 / 0.03);
-    border: 1px solid rgb(255 255 255 / 0.1);
-    border-radius: 0.6rem;
-    color: var(--text);
-    padding: var(--space-2);
-    cursor: pointer;
-  }
-
-  /* ── Links ─────────────────────────────────────────────────────── */
   .site-nav ul {
-    list-style: none;
     display: flex;
     align-items: center;
-    gap: clamp(0.78rem, 2.8vw - 1rem, 2rem);
-    margin: 0;
+    gap: clamp(1.15rem, 2.35vw, 3rem);
+    list-style: none;
     padding: 0;
   }
-
-  /*
-   * WCAG 2.2 AA, SC 2.5.8 Target Size (Minimum). These are standalone controls
-   * in a list, not links in a sentence, so the inline exception does not apply.
-   * The hit area is grown with padding and the padding undone with an equal
-   * negative margin, so it clears 24px and the bar does not move.
-   */
-  .site-nav a:not(.contact-cta) {
-    position: relative;
+  .site-nav a,
+  .nav-toggle {
     display: inline-flex;
     align-items: center;
-    justify-content: center;
-    min-width: 24px;
-    padding-block: 8px;
-    margin-block: -8px;
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--text-muted);
-    text-decoration: none;
-    transition: color var(--duration-micro) var(--ease-out);
+    gap: 0.6em;
+    min-height: 44px;
+    font: 550 0.94rem/1.3 var(--font-sans);
+    letter-spacing: -0.018em;
   }
-
-  .site-nav a:not(.contact-cta):hover {
+  .site-nav a[aria-current],
+  .site-nav a:hover,
+  .nav-toggle:hover {
+    color: var(--copper);
+  }
+  .site-nav a[aria-current] {
+    text-decoration: underline;
+    text-underline-offset: 0.52em;
+    text-decoration-thickness: 1px;
+  }
+  .contact-cta span {
+    color: var(--copper);
+    font-size: 1.2em;
+  }
+  .nav-toggle {
+    display: none;
+    border: 0;
+    background: none;
     color: var(--text);
+    cursor: pointer;
+    padding: 0;
   }
-
-  /* The ramp underline: draws in on hover, stays drawn on the current page. */
-  .site-nav a:not(.contact-cta)::after {
-    content: '';
-    position: absolute;
-    inset-inline: 0;
-    inset-block-end: 2px;
-    height: 1px;
-    background: var(--brand-ramp);
-    transform: scaleX(0);
-    transform-origin: left;
-    transition: transform var(--duration-micro) var(--ease-out);
+  .nav-toggle span {
+    display: block;
+    width: 1.4em;
+    height: 0.6em;
+    border-block: 1px solid var(--copper);
   }
-
-  .site-nav a:not(.contact-cta):hover::after {
-    transform: scaleX(1);
+  [data-open] .nav-toggle span {
+    height: 0;
+    border-bottom: 0;
   }
-
-  .site-nav a[aria-current='page'] {
-    color: var(--text);
-  }
-
-  .site-nav a[aria-current='page']::after {
-    height: 2px;
-    transform: scaleX(1);
-  }
-
-  /* ── Contact ───────────────────────────────────────────────────── */
-  .contact-cta {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.55rem;
-    padding: 0.55rem 1.15rem;
-    border: 1px solid transparent;
-    border-radius: 999px;
-    background:
-      linear-gradient(rgb(12 14 24), rgb(12 14 24)) padding-box,
-      var(--brand-ramp) border-box;
-    font-size: var(--text-sm);
-    font-weight: var(--weight-medium);
-    letter-spacing: 0.02em;
-    color: var(--text);
-    text-decoration: none;
-    transition: box-shadow var(--duration-micro) var(--ease-out);
-  }
-
-  .contact-cta:hover {
-    background:
-      linear-gradient(rgb(24 20 40), rgb(24 20 40)) padding-box,
-      var(--brand-ramp) border-box;
-    box-shadow: 0 0 22px rgb(139 108 246 / 0.32);
-  }
-
-  .contact-cta__arrow {
-    transition: transform var(--duration-micro) var(--ease-out);
-  }
-
-  .contact-cta:hover .contact-cta__arrow {
-    transform: translateX(3px);
-  }
-
-  .contact-cta:active {
-    transform: scale(0.98);
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .site-nav a::after,
-    .contact-cta,
-    .contact-cta__arrow,
-    .brand__mark {
-      transition: none;
-    }
-
-    .contact-cta:hover .contact-cta__arrow,
-    .contact-cta:active {
-      transform: none;
-    }
-  }
-
-  .visually-hidden {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-
-  /*
-   * NARROW: a frosted panel under the bar.
-   *
-   * Allow space for the seven links, contact action and wordmark.
-   */
   @media (max-width: 999px) {
-    .nav-toggle {
+    .header-inner {
+      min-height: 4.75rem;
+      flex-wrap: wrap;
+    }
+    .site-nav {
+      width: 100%;
+    }
+    .site-nav ul {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0 1rem;
+      padding-block: 0.5rem 1rem;
+    }
+    .site-nav li {
+      border-top: 1px solid var(--border);
+    }
+    .site-nav a {
+      width: 100%;
+      min-height: 3rem;
+    }
+    [data-menu] .nav-toggle {
       display: inline-flex;
     }
-
-    .site-nav {
+    [data-menu]:not([data-open]) .site-nav {
       display: none;
+    }
+    [data-menu] .site-nav {
       position: absolute;
-      inset-inline: 0;
-      inset-block-start: 100%;
-      /*
-       * Solid, not frosted. The bar's own backdrop-filter makes it the backdrop
-       * root for everything inside it, so a blur on this panel cannot reach the
-       * page underneath — and the first build let the heading below show
-       * through the open menu. An open menu is read, not glanced at; it gets a
-       * ground that hides the page completely.
-       */
+      inset: 100% 0 auto;
       background: var(--bg);
-      border-block-end: 1px solid rgb(255 255 255 / 0.06);
-      padding: var(--space-4);
-      z-index: 50;
-    }
-
-    .site-header[data-open] .site-nav {
-      display: block;
-    }
-
-    .site-nav ul {
-      flex-direction: column;
-      align-items: stretch;
-      gap: var(--space-1);
-    }
-
-    .site-nav a:not(.contact-cta) {
-      display: flex;
-      justify-content: flex-start;
-      padding: var(--space-3);
-      margin: 0;
-      font-size: 0.8rem;
-      border-radius: 0.6rem;
-    }
-
-    .site-nav a:not(.contact-cta)::after {
-      inset-inline: var(--space-3) auto;
-      width: 2.5rem;
-      inset-block-end: 6px;
-    }
-
-    .site-nav a:not(.contact-cta):hover {
-      background: rgb(255 255 255 / 0.04);
-    }
-
-    .site-nav__cta {
-      margin-block-start: var(--space-3);
-    }
-
-    .contact-cta {
-      justify-content: center;
-      width: 100%;
-      padding-block: 0.8rem;
+      border-bottom: 1px solid var(--border);
+      padding-inline: var(--edge);
+      max-height: calc(100dvh - 4.75rem);
+      overflow: auto;
     }
   }
 </style>
+<script is:inline>
+  (() => {
+    // Mobile nav disclosure.
+    const header = document.querySelector('.site-header');
+    const toggle = document.querySelector('[data-nav-toggle]');
 
-<script>
-  // Mobile nav disclosure.
-  const header = document.querySelector<HTMLElement>('.site-header');
-  const toggle = document.querySelector<HTMLButtonElement>('[data-nav-toggle]');
+    if (header && toggle) {
+      header.dataset.menu = '';
+      const setOpen = (open) => {
+        header.toggleAttribute('data-open', open);
+        toggle.setAttribute('aria-expanded', String(open));
+      };
 
-  if (header && toggle) {
-    const setOpen = (open: boolean) => {
-      header.toggleAttribute('data-open', open);
-      toggle.setAttribute('aria-expanded', String(open));
-    };
+      toggle.addEventListener('click', () => {
+        setOpen(!header.hasAttribute('data-open'));
+      });
 
-    toggle.addEventListener('click', () => {
-      setOpen(!header.hasAttribute('data-open'));
-    });
+      header.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && header.hasAttribute('data-open')) {
+          setOpen(false);
+          toggle.focus();
+        }
+      });
 
-    header.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape' && header.hasAttribute('data-open')) {
-        setOpen(false);
-        toggle.focus();
-      }
-    });
+      header.addEventListener('focusout', (event) => {
+        if (event.relatedTarget instanceof Node && !header.contains(event.relatedTarget))
+          setOpen(false);
+      });
+      document.addEventListener('pointerdown', (event) => {
+        if (event.target instanceof Node && !header.contains(event.target)) setOpen(false);
+      });
 
-    // A resize past the breakpoint must not leave the panel stuck open.
-    matchMedia('(min-width: 1000px)').addEventListener('change', () => setOpen(false));
-  }
+      // A resize past the breakpoint must not leave the panel stuck open.
+      matchMedia('(min-width: 1000px)').addEventListener('change', () => setOpen(false));
+    }
+  })();
 </script>

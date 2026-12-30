@@ -32,70 +32,38 @@ const Tag = href ? 'a' : 'button';
 </Tag>
 
 <style>
-  /*
-   * THE HOME PAGE'S CALL TO ACTION, EVERYWHERE.
-   *
-   * The primary button was a filled blue slab — blue is the register's "live
-   * in production", so a download button was borrowing a state it does not
-   * have, and it looked like no other control on the site. It is now the
-   * home page's own call to action: a dark plate with the brand ramp as its
-   * outline, uppercase and tracked, lighting to the full ramp on hover. The
-   * secondary is the same shape in plain glass.
-   */
   .button {
-    position: relative;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: var(--space-3);
-    min-height: 2.75rem;
-    padding: 0.8rem 1.4rem;
-    border: var(--border-width) solid transparent;
-    border-radius: 10px;
-    font-family: var(--font-sans);
-    font-size: var(--text-sm);
-    font-weight: var(--weight-medium);
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    line-height: 1.2;
-    white-space: nowrap;
-    text-decoration: none;
-    background-image: none;
-    color: var(--text);
+    gap: 1rem;
+    padding: 0.94em 1.7em;
+    min-height: 44px;
+    font: 550 0.96rem/1.25 var(--font-sans);
+    border: 1px solid transparent;
+    border-radius: 10rem;
+    letter-spacing: -0.015em;
     cursor: pointer;
     transition:
-      box-shadow var(--duration-micro) var(--ease-out),
-      border-color var(--duration-micro) var(--ease-out);
+      background-color 0.18s,
+      color 0.18s;
   }
-
   .button[data-variant='primary'] {
-    background:
-      linear-gradient(rgb(8 10 17 / 0.94), rgb(8 10 17 / 0.94)) padding-box,
-      linear-gradient(
-          90deg,
-          rgb(124 146 255 / 0.75),
-          rgb(176 132 220 / 0.6) 55%,
-          rgb(242 135 92 / 0.75)
-        )
-        border-box;
+    background: var(--text);
+    color: var(--bg);
   }
-
   .button[data-variant='primary']:hover {
-    background:
-      linear-gradient(rgb(14 14 26 / 0.94), rgb(14 14 26 / 0.94)) padding-box,
-      var(--brand-ramp) border-box;
-    box-shadow: 0 0 24px rgb(139 108 246 / 0.28);
+    background: var(--copper);
   }
-
   .button[data-variant='secondary'] {
-    background: var(--glass-bg);
-    border-color: var(--glass-edge-strong);
+    color: var(--text);
+    background: transparent;
+    border-color: var(--text-faint);
   }
-
   .button[data-variant='secondary']:hover {
-    border-color: var(--text-muted);
+    color: var(--copper);
+    border-color: currentColor;
   }
-
   @media (forced-colors: active) {
     .button {
       border-color: ButtonText;

@@ -28,6 +28,7 @@ import { getCollection } from 'astro:content';
 import '../styles/diagrams.css';
 import BaseLayout from './BaseLayout.astro';
 import SectionHeader from '../components/SectionHeader.astro';
+import { CHAPTERS } from '../config/work';
 import PageHero from '../components/PageHero.astro';
 import PlateImage from '../components/PlateImage.astro';
 import { SYSTEM_HUE, SYSTEM_ISLAND, SYSTEM_SCENE } from '../config/system-hue';
@@ -131,7 +132,7 @@ const title = `${system.title} — case study`;
     <!-- 1. Header -->
     <PageHero
       index={ordinal(position)}
-      label="Case study"
+      label={CHAPTERS[entry.id] ?? 'Case study'}
       hue={hue}
       compact
       art={scene && { plate: scene.plate, focus: scene.focus, focusNarrow: scene.focusNarrow }}
@@ -140,7 +141,7 @@ const title = `${system.title} — case study`;
       <p slot="lede" class="role">{system.role}</p>
       <div class="status-line">
         <StatusBadge status={system.status} detail={system.statusDetail} />
-        <a class="back" href="/systems">← All systems</a>
+        <a class="back" href="/systems/">← All systems</a>
       </div>
       <ul class="stack">
         {system.stack.map((tag) => <li>{tag}</li>)}
@@ -210,7 +211,11 @@ const title = `${system.title} — case study`;
               />
               <div class="decision-list">
                 {decisions.map((decision, index) => (
-                  <div data-reveal style={`--reveal-delay: ${Math.min(index * 60, 180)}ms`}>
+                  <div
+                    id={`decision-${decision.id}`}
+                    data-reveal
+                    style={`--reveal-delay: ${Math.min(index * 60, 180)}ms`}
+                  >
                     <DecisionCard
                       title={decision.data.title}
                       decision={decision.data.decision}
@@ -409,8 +414,8 @@ const title = `${system.title} — case study`;
   .stack li {
     padding: 0.3rem 0.65rem;
     border: var(--border-width) solid var(--glass-edge);
-    border-radius: 6px;
-    background: rgb(10 14 21 / 0.78);
+    border-radius: 2px;
+    background: var(--bg-raised);
     font-family: var(--font-mono);
     font-size: var(--text-xs);
     color: var(--text-muted);
@@ -422,8 +427,7 @@ const title = `${system.title} — case study`;
    * On a wide screen the page's sections are listed beside the column and the
    * list stays in view while reading — a case study is long, and a reader
    * looking for the security model should not have to scroll past the
-   * constraints to find it. Under 1100px the column takes the width and the
-   * list is not drawn; every section is still reachable by its heading.
+   * constraints to find it. On narrow screens the index precedes the article.
    */
   .cs-layout {
     display: grid;
@@ -431,8 +435,15 @@ const title = `${system.title} — case study`;
     padding-block: var(--space-8) var(--space-16);
   }
 
-  .toc {
-    display: none;
+  @media (max-width: 1099.98px) {
+    .toc ol {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 11.5rem), 1fr));
+      gap: 0.35rem;
+    }
+    .toc li a {
+      min-height: 2.6rem;
+    }
   }
 
   @media (min-width: 1100px) {
@@ -444,7 +455,7 @@ const title = `${system.title} — case study`;
     .toc {
       display: block;
       position: sticky;
-      inset-block-start: 6rem;
+      inset-block-start: 1rem;
       align-self: start;
       padding-block-start: var(--space-12);
     }
@@ -477,10 +488,16 @@ const title = `${system.title} — case study`;
     background-image: none;
   }
 
-  .toc a:hover {
+  .toc a:hover,
+  .toc a:focus-visible {
     color: var(--text);
   }
 
+  .decision-list > :target {
+    border-left: 2px solid var(--copper);
+    padding-inline-start: 1.25rem;
+    scroll-margin-block-start: 2rem;
+  }
   .toc-no {
     font-family: var(--font-mono);
     font-size: var(--text-xs);

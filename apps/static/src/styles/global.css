@@ -17,9 +17,7 @@
 html {
   color-scheme: dark;
   scroll-behavior: smooth;
-  /* The header is pinned, so an in-page jump has to land below it rather
-     than underneath it. 4rem bar plus a little air. */
-  scroll-padding-top: 4.75rem;
+  scroll-padding-top: 1.6rem;
 }
 
 body {
@@ -92,7 +90,7 @@ a {
 }
 
 a:hover {
-  --link-rule: var(--signal);
+  --link-rule: var(--copper);
   background-size: 100% 2px;
 }
 
@@ -120,7 +118,7 @@ a:hover {
 }
 
 ::selection {
-  background: var(--isolation);
+  background: var(--copper);
   color: var(--bg);
 }
 
@@ -262,9 +260,8 @@ a:hover {
   *,
   *::before,
   *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    animation: none !important;
+    transition: none !important;
   }
 }
 
@@ -284,7 +281,7 @@ a:hover {
 }
 
 .live-invitation a {
-  --link-rule: var(--isolation);
+  --link-rule: var(--copper);
   color: var(--text);
   font-weight: 500;
 }
@@ -300,4 +297,17 @@ a:hover {
  */
 [tabindex='-1']:focus {
   outline: none;
+}
+@media screen {
+  .container,
+  .container-wide {
+    width: calc(100% - 2 * var(--edge));
+    padding-inline: 0;
+  }
+  body {
+    overflow-wrap: break-word;
+  }
+  .plate-img img {
+    filter: grayscale(0.86) sepia(0.48) brightness(1.25) contrast(1.1);
+  }
 }

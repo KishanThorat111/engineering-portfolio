@@ -141,19 +141,14 @@ export function App() {
     };
 
     void (async () => {
+      // The default deployment has no live endpoint to measure or provision.
+      if (!backendConfigured()) return;
       store.setTenant(null, 'pending');
       store.setChannel('waiting');
       store.clearRevisions();
       const edge = await api.readEdge();
       if (cancelled) return;
       store.setEdge(edge);
-
-      // RECORDED BY DESIGN: with no control plane configured there is nothing
-      // to provision, nothing to wait for and no socket to open (S16).
-      if (!backendConfigured()) {
-        store.setTenant(null, 'none');
-        return;
-      }
 
       const existing = loadSession();
       if (existing) {
@@ -240,21 +235,23 @@ export function App() {
       </svg>
 
       <header className="hd">
-        <a className="hd__mark" href="/">
-          <span className="hd__kt" aria-hidden="true">
-            KT
-          </span>
+        <a className="hd__mark" href="/" aria-label={D.values.engineerName + ' home'}>
+          <svg className="hd__logo" viewBox="0 0 62 38" fill="currentColor" aria-hidden="true">
+            <path d="M5 2h6v15L24 2h7L17 19l16 17h-8L11 21v15H5ZM30 2h25v6H45v28h-6V8H30z" />
+            <path fill="#edb286" d="M53 30h6v6h-6z" />
+          </svg>
           <span>{D.values.engineerName}</span>
         </a>
         <span className="hd__where">{D.pageTitle}</span>
-        <a className="hd__back" href="/">
-          {COPY.actions.backToSite}
+        <a className="hd__back" href="/work/">
+          Selected work
         </a>
+        <a href="/">{COPY.actions.backToSite}</a>
       </header>
 
       <section className="intro" aria-labelledby="intro-title">
         <p className="eyebrow">
-          {D.project} · {D.projectDetail}
+          {byDesign ? 'Recorded demonstration' : D.project + ' · ' + D.projectDetail}
         </p>
         <h1 id="intro-title">
           {byDesign ? D.opening.headline : recorded ? D.headlineRecorded : D.headline}
@@ -269,6 +266,11 @@ export function App() {
             <a href={D.source.repo}>{D.opening.provenance[2]}</a>
           </p>
         ) : null}
+        {byDesign && (
+          <a className="jump-sheet" href="#sheet">
+            {incident ? 'Read the investigation' : 'Open the demonstration'} ↓
+          </a>
+        )}
         <SetOut mode={mode} onRetry={() => setAttempt((a) => a + 1)} />
       </section>
 
@@ -293,6 +295,7 @@ export function App() {
                       if (e.metaKey || e.ctrlKey || e.shiftKey) return;
                       e.preventDefault();
                       go(id);
+                      document.getElementById('sheet')?.focus();
                     }}
                   >
                     <span className="sheets__no">{sheetTitle(id).number}</span>
@@ -369,7 +372,7 @@ export function App() {
       </main>
 
       <footer className="foot">
-        <p>{D.disclosure}</p>
+        <p>{recorded ? D.opening.disclosure : D.disclosure}</p>
         <p>
           <a href="/">{COPY.actions.backToSite}</a>
         </p>
@@ -401,13 +404,15 @@ function SetOut({ mode, onRetry }: { mode: Mode; onRetry: () => void }) {
   return (
     <div className="setout">
       <ol aria-label="Setting out">
-        {edge
-          ? line(
-              'done',
-              edge.pop ? O.edge : O.edgeUnknown,
-              `${edge.pop ?? D.values.unknown} · ${edge.rttMs} ms`,
-            )
-          : line('wait', O.edge)}
+        {byDesign
+          ? null
+          : edge
+            ? line(
+                'done',
+                edge.pop ? O.edge : O.edgeUnknown,
+                `${edge.pop ?? D.values.unknown} · ${edge.rttMs} ms`,
+              )
+            : line('wait', O.edge)}
         {byDesign
           ? line(
               'done',
@@ -432,7 +437,7 @@ function SetOut({ mode, onRetry }: { mode: Mode; onRetry: () => void }) {
         <span className="status__word">
           {D.values[mode === 'connecting' ? 'connecting' : mode]}
         </span>
-        <span className="status__line">{byDesign ? D.opening.statusLine : D.statusLine[mode]}</span>
+        {!byDesign && <span className="status__line">{D.statusLine[mode]}</span>}
       </p>
       {/* A retry only where there is a control plane to retry. */}
       {mode === 'recorded' && !byDesign ? (
@@ -545,7 +550,7 @@ function TitleBlock({
         </span>
         <div>
           <p className="tb__name">{D.project}</p>
-          <p className="tb__detail">{D.projectDetail}</p>
+          <p className="tb__detail">{recorded ? D.opening.headline : D.projectDetail}</p>
         </div>
       </div>
       <dl className="tb__grid">
@@ -598,17 +603,19 @@ function TitleBlock({
             </dd>
           </div>
         ) : null}
-        <div className="tb__row">
-          <dt>{F.edge}</dt>
-          <dd className="mono">
-            {edge ? (edge.pop ?? V.unknown) : '—'}
-            {edge ? (
-              <span className="tb__sub">
-                {F.roundTrip}: {edge.rttMs} ms, measured
-              </span>
-            ) : null}
-          </dd>
-        </div>
+        {!byDesign && (
+          <div className="tb__row">
+            <dt>{F.edge}</dt>
+            <dd className="mono">
+              {edge ? (edge.pop ?? V.unknown) : '—'}
+              {edge ? (
+                <span className="tb__sub">
+                  {F.roundTrip}: {edge.rttMs} ms, measured
+                </span>
+              ) : null}
+            </dd>
+          </div>
+        )}
         <div className="tb__row">
           <dt>{F.transport}</dt>
           <dd>{location.protocol === 'https:' ? V.https : V.plainHttp}</dd>
@@ -661,7 +668,7 @@ function TitleBlock({
         </div>
         <div className="tb__row">
           <dt>{F.drawnBy}</dt>
-          <dd>{V.drawnBy}</dd>
+          <dd>{recorded ? D.opening.drawnBy : V.drawnBy}</dd>
         </div>
         <div className="tb__row">
           <dt>{F.checkedBy}</dt>
@@ -711,7 +718,7 @@ function TitleBlock({
             </tbody>
           </table>
         ) : (
-          <p className="tb__empty">{D.revisionsEmpty}</p>
+          <p className="tb__empty">{recorded ? D.opening.empty : D.revisionsEmpty}</p>
         )}
         {revisions.length > 8 ? (
           <p className="tb__empty">

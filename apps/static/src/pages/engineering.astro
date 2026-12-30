@@ -9,10 +9,7 @@
  * The six decision records are the same collection entries the case studies
  * render, selected by their `featured` flag — one source, two places, no way
  * for them to disagree (constitution rule 10).
- *
- * IN THE HOME PAGE'S LANGUAGE (Oct 2026). The inner pages' hero, numbered
- * sections, the principles as numbered panels of glass, and the ownership
- * statement as the one feature card on the page. Every word is unchanged.
+
  */
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
@@ -21,6 +18,7 @@ import SectionHeader from '../components/SectionHeader.astro';
 import DecisionCard from '../components/DecisionCard.astro';
 import PlateImage from '../components/PlateImage.astro';
 import { SITE } from '../config/site';
+import { CHAPTERS } from '../config/work';
 import { PILLARS } from '../config/pillars';
 
 const decisions = (await getCollection('decisions'))
@@ -36,19 +34,22 @@ const lessons = (await getCollection('lessons')).sort((a, b) => a.data.order - b
 >
   <PageHero
     index="03"
-    label="How I work"
+    label="Engineering"
     art={{
       plate: 'think',
       focus: '66% 40%',
       focusNarrow: '74% 34%',
-      alt: 'Kishan Thorat at his desk, working through an architecture drawing',
+      alt: 'Illustration of Kishan Thorat at his desk, working through an architecture drawing',
     }}
   >
-    <Fragment slot="title">Judgement is the part <em>worth reading</em></Fragment>
+    <Fragment slot="title">The decisions <em>behind the code.</em></Fragment>
     <p slot="lede">
-      Anyone can list technologies. What is harder to fake is why a system is shaped the way it is,
-      what each decision cost, and what happened the last time the call was wrong.
+      When can SQL answer a question before an AI call? What happens when two payment confirmations
+      arrive together? Here’s how I made those calls and where I got things wrong.
     </p>
+    <nav class="jump" aria-label="Engineering sections">
+      <a href="#decisions">Decision records ↓</a><a href="#lessons">Lessons ↓</a>
+    </nav>
   </PageHero>
 
   <!-- The five pillars, each with one concrete thing behind it. -->
@@ -57,8 +58,8 @@ const lessons = (await getCollection('lessons')).sort((a, b) => a.data.order - b
       <SectionHeader
         index="01"
         kicker="Principles"
-        title="Five things, and the evidence for each"
-        emphasis="the evidence"
+        title="Principles in practice"
+        emphasis="practice"
       />
       <ol class="pillars">
         {
@@ -89,33 +90,26 @@ const lessons = (await getCollection('lessons')).sort((a, b) => a.data.order - b
       </blockquote>
       <div class="prose body-copy narrow" data-reveal>
         <p>
-          That is worth stating plainly rather than leaving to be inferred, because the obvious
-          question about a timeline like mine is how much of it was typed by something else. The
-          answer that matters is not how the code was written but who is accountable when it
-          misbehaves at two in the morning — and for every system on this site, that is me.
-        </p>
-        <p>
-          The evidence for the distinction is on the case-study pages: the decisions with their
-          rejected alternatives, the limitations, and the parts that are wrong and still running.
-          Those are not outputs. They are positions.
+          My hospital platform routes common questions to SQL first. That keeps routine queries
+          independent of model availability. I still have to decide which questions SQL can answer,
+          what the fallback costs and how to keep each hospital’s data separate.
         </p>
       </div>
     </div>
   </section>
 
   <!-- Six decision records, rendered from the same entries the case studies use. -->
-  <section class="band">
+  <section class="band" id="decisions">
     <div class="container">
       <SectionHeader
         index="03"
         kicker="Decisions"
-        title="Six calls worth defending"
-        emphasis="worth defending"
+        title="Architecture decisions"
+        emphasis="decisions"
       />
       <p class="section-note">
-        Four are the recorded architecture decisions from the pre-launch platform; two are
-        cross-cutting calls from the platforms already running. Each cites the document it came
-        from.
+        Four records cover the pre-launch electrical platform. The other two explain query routing
+        in the hospital system and payment confirmation on the offline menu platform.
       </p>
       <div class="decision-list">
         {
@@ -127,7 +121,17 @@ const lessons = (await getCollection('lessons')).sort((a, b) => a.data.order - b
                 why={decision.data.why}
                 tradeoff={decision.data.tradeoff}
                 aged={decision.data.aged}
-              />
+              >
+                {decision.data.system && CHAPTERS[decision.data.system] && (
+                  <a
+                    class="decision-source"
+                    href={`/systems/${decision.data.system}/#decision-${decision.id}`}
+                    aria-label={CHAPTERS[decision.data.system] + ' — ' + decision.data.title}
+                  >
+                    {CHAPTERS[decision.data.system]} <span aria-hidden="true">↗</span>
+                  </a>
+                )}
+              </DecisionCard>
             </div>
           ))
         }
@@ -136,7 +140,7 @@ const lessons = (await getCollection('lessons')).sort((a, b) => a.data.order - b
   </section>
 
   <!-- The two lessons. Rendered through the decision card, using its AGED row. -->
-  <section class="band band--last">
+  <section class="band band--last" id="lessons">
     <div class="container">
       <SectionHeader index="04" kicker="Lessons" title="Two I got wrong" emphasis="got wrong" />
       {/* The lab from the home page's fifth frame: where the lessons were learned. */}
@@ -205,129 +209,89 @@ const lessons = (await getCollection('lessons')).sort((a, b) => a.data.order - b
     max-width: var(--measure);
   }
 
-  /*
-   * THE PRINCIPLES, AS NUMBERED PANELS. Each number is set in the brand ramp,
-   * as the home page sets its emphasis, and the evidence under each sits on a
-   * violet rule — the record behind the principle.
-   */
+  .jump {
+    display: flex;
+    gap: 1.4rem;
+    flex-wrap: wrap;
+  }
+  .jump a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-weight: 550;
+    font-size: 0.95rem;
+  }
+  .jump a:hover {
+    color: var(--copper);
+  }
   .pillars {
-    list-style: none;
     margin: 0;
+    list-style: none;
     padding: 0;
+  }
+  .pillars li {
     display: grid;
-    gap: var(--space-6);
+    grid-template-columns: 2rem minmax(0, 1fr);
+    border-top: 1px solid var(--border-strong);
+    padding-block: 2.4rem;
+    gap: 0.85rem;
   }
-
-  @media (min-width: 900px) {
-    .pillars {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    /* Five panels: the last one takes the whole row rather than half of it. */
-    .pillars > li:last-child:nth-child(odd) {
-      grid-column: 1 / -1;
-    }
-  }
-
-  .pillars > li {
-    position: relative;
-    padding: var(--space-6);
-    background: var(--glass-bg);
-    border: var(--border-width) solid var(--glass-edge);
-    border-radius: var(--radius-lg);
-    transition: border-color var(--duration-transition) var(--ease-out);
-  }
-
-  @media (min-width: 768px) {
-    .pillars > li {
-      padding: var(--space-8);
-    }
-  }
-
-  .pillars > li:hover {
-    border-color: var(--glass-edge-strong);
-  }
-
   .pillar-no {
-    display: block;
-    margin-block-end: var(--space-4);
-    font-family: var(--font-mono);
-    font-size: var(--text-2xl);
-    font-weight: var(--weight-medium);
-    line-height: 1;
-    color: var(--hue-violet);
+    color: var(--copper);
+    font: 500 0.85rem/2 var(--font-mono);
   }
-
-  @supports ((-webkit-background-clip: text) or (background-clip: text)) {
-    .pillar-no {
-      width: fit-content;
-      background-image: var(--brand-ramp);
-      -webkit-background-clip: text;
-      background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-  }
-
-  @media (forced-colors: active) {
-    .pillar-no {
-      background: none;
-      -webkit-text-fill-color: CanvasText;
-    }
-  }
-
   .pillars h3 {
-    font-size: var(--text-lg);
-    letter-spacing: -0.012em;
+    font-size: 1.6rem;
+    letter-spacing: -0.038em;
   }
-
-  .pillar-line {
-    margin-block-start: var(--space-2);
-    color: var(--text);
-    font-size: var(--text-sm);
-    line-height: var(--leading-body);
-    max-width: var(--measure);
-  }
-
+  .pillar-line,
   .pillar-evidence {
-    margin-block-start: var(--space-4);
-    padding-inline-start: var(--space-4);
-    border-inline-start: 2px solid var(--hue-violet);
+    grid-column: 2;
+  }
+  .pillar-line {
     color: var(--text-muted);
-    font-size: var(--text-sm);
-    line-height: var(--leading-body);
-    max-width: var(--measure);
   }
-
-  /*
-   * THE ONE FEATURE CARD. The statement this page exists to make, framed in the
-   * full brand ramp — the outline the home page gives its primary action.
-   */
-  .ownership {
-    position: relative;
-    margin: 0 0 var(--space-8);
-    padding: var(--space-8);
-    max-width: 52rem;
-    border: var(--border-width) solid transparent;
-    border-radius: var(--radius-xl);
-    background:
-      linear-gradient(rgb(12 14 24 / 0.96), rgb(12 14 24 / 0.96)) padding-box,
-      var(--brand-ramp) border-box;
-    box-shadow: 0 30px 80px -40px rgb(139 108 246 / 0.45);
+  .pillar-evidence {
+    font-size: 1.04rem;
+    line-height: 1.6;
   }
-
-  @media (min-width: 768px) {
-    .ownership {
-      padding: var(--space-12);
+  @media (min-width: 900px) {
+    .pillars li {
+      grid-template-columns: 4% 34% 1fr;
+      column-gap: 3%;
+    }
+    .pillar-evidence {
+      grid-column: 3;
+      grid-row: 1/3;
     }
   }
-
-  .ownership p {
-    font-size: clamp(1.2rem, 2.2vw, 1.6rem);
-    font-weight: var(--weight-medium);
-    line-height: 1.45;
-    letter-spacing: -0.01em;
+  .ownership {
+    margin: 0 0 var(--space-8);
+    border-left: 2px solid var(--copper);
+    padding-inline-start: 1.6rem;
+    max-width: 55rem;
   }
-
+  .ownership p {
+    font-size: 1.58rem;
+    line-height: 1.4;
+    letter-spacing: -0.035em;
+    color: var(--copper);
+  }
+  .decision-source {
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+    gap: 0.6rem;
+    font-size: var(--text-sm);
+    font-weight: 550;
+    color: var(--copper);
+    margin-bottom: 0.75rem;
+    background: none;
+  }
+  .decision-source:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.3em;
+  }
   .decision-list {
     display: grid;
     gap: var(--space-6);
@@ -351,7 +315,6 @@ const lessons = (await getCollection('lessons')).sort((a, b) => a.data.order - b
     margin-block-end: var(--space-8);
     border: var(--border-width) solid var(--glass-edge);
     border-radius: var(--radius-xl);
-    box-shadow: 0 30px 80px -44px rgb(139 108 246 / 0.6);
   }
 
   .band :global(.lab-band)::after {

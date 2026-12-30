@@ -1,25 +1,4 @@
 ---
-/**
- * THE OPENING OF EVERY PAGE BEYOND THE HOME PAGE.
- *
- * The home page opens on a lit frame; the other routes opened on a small grey
- * kicker and a heading, in the site's earlier, plainer voice, so following a
- * link from `/` felt like arriving on a different website. This is the home
- * page's opening, rebuilt from what the inner pages carry: the numbered mono
- * eyebrow, a display headline whose emphasis takes the brand ramp, the lede,
- * and — where config/page-art.ts declares one — the scene that page is about.
- *
- * WITH ART (Oct 2026, owner direction; PHASE_LOG S11). On a wide screen the
- * scene fills the right two-thirds of the opening and the type sits on the
- * dark third it fades into; on a phone it is a full-width picture under the
- * header with the type rising out of its foot. The scene settles into place
- * as the page opens and drifts slower than the page as it scrolls away —
- * decoration over a page that is complete without it, and absent entirely
- * under reduced motion or where the browser has no scroll timeline.
- *
- * The headline arrives through a slot so a page can mark its own emphasis
- * with `<em>`; nothing here rewords a claim.
- */
 import PlateImage from './PlateImage.astro';
 import type { StationId } from '../config/visual-world';
 import { HERO_SIZES } from '../config/page-art';
@@ -28,7 +7,7 @@ interface Props {
   /** Two-digit position, shown before the label, as the stations number theirs. */
   index?: string;
   label: string;
-  /** Tints the ambient light, e.g. a case study's own system colour. */
+  /** Accent for the case study label. */
   hue?: string;
   /** Sets the headline a size down, for pages whose title is a sentence. */
   compact?: boolean;
@@ -41,27 +20,7 @@ interface Props {
     focusNarrow?: string;
     /** Set when the picture is content (the owner), empty for a scene. */
     alt?: string;
-    /**
-     * Screens painted into a plate, written on with the page's own facts, as
-     * the home page writes on them (x, y, w, h in percent of the plate). Plate
-     * 06's ring screen and three deck panels carry the live panels on the home
-     * page; on /experience/ they carry the career's stages. The same facts are
-     * on the page in full, so the screens are hidden from assistive tech.
-     * `short` is what a screen shows when the picture is phone-sized.
-     * `narrowOnly` is for a screen the headline sits over on a wide screen,
-     * where its type would run into the headline's.
-     */
-    screens?: ReadonlyArray<{
-      x: number;
-      y: number;
-      w: number;
-      h: number;
-      kicker: string;
-      title: string;
-      short: string;
-      now?: boolean;
-      narrowOnly?: boolean;
-    }>;
+
     /**
      * Frames painted into a plate that only make sense with the home page's
      * labels inside them, each covered by a feathered patch of the same
@@ -81,7 +40,7 @@ const { index, label, hue, compact = false, art } = Astro.props;
 function fraction(focus: string, axis: 0 | 1): number {
   return Number.parseFloat(focus.split(/\s+/)[axis] ?? '50') / 100;
 }
-const marks = Boolean(art?.patches || art?.screens);
+const marks = Boolean(art?.patches);
 const style = [
   hue && `--ph-hue:${hue}`,
   art && `--ph-focus-narrow:${art.focusNarrow ?? art.focus}`,
@@ -95,19 +54,10 @@ const style = [
   .join('; ');
 ---
 
-<header
-  class:list={['ph', compact && 'ph--compact', art && 'ph--art']}
-  style={style || undefined}
-  data-light={art ? '.ph-scene' : undefined}
->
-  <div class="ph-sky" aria-hidden="true"></div>
+<header class:list={['ph', compact && 'ph--compact', art && 'ph--art']} style={style || undefined}>
   {
     art && (
       <div class="ph-scene">
-        {/* 70vw on a phone, not 100vw: it selects the 768px file on a
-             typical phone instead of the 1280px one — measured, that kept
-             LCP under the 1.8s static budget; the scene fades behind the type,
-             so the difference does not show. */}
         <PlateImage
           id={art.plate}
           alt={art.alt ?? ''}
@@ -120,20 +70,6 @@ const style = [
           <div class="ph-marks" aria-hidden="true">
             <div class="ph-marks__settle">
               <div class="ph-marks__plate">
-                {art.screens?.map((r) => (
-                  <div
-                    class:list={[
-                      'ph-screen',
-                      r.now && 'ph-screen--now',
-                      r.narrowOnly && 'ph-screen--narrow',
-                    ]}
-                    style={`--x:${r.x}%;--y:${r.y}%;--w:${r.w}%;--h:${r.h}%`}
-                  >
-                    <p class="ph-screen__kicker">{r.kicker}</p>
-                    <p class="ph-screen__title">{r.title}</p>
-                    <p class="ph-screen__short">{r.short}</p>
-                  </div>
-                ))}
                 {art.patches?.map((r) => (
                   <div class="ph-patch" style={`--x:${r.x}%;--y:${r.y}%;--w:${r.w}%;--h:${r.h}%`}>
                     <div
@@ -155,14 +91,10 @@ const style = [
             </div>
           </div>
         )}
-        <span class="ph-sweep" aria-hidden="true" />
-        {/* The pointer's lamp on the scene, as on the home page's frames. */}
-        <span class="ph-shade" aria-hidden="true" />
-        <span class="ph-light" aria-hidden="true" />
       </div>
     )
   }
-  <div class="container ph-inner">
+  <div class="ph-inner">
     <p class="ph-eyebrow">
       {index && <span class="ph-no">{index}</span>}
       <span class="ph-rule" aria-hidden="true"></span>
@@ -190,160 +122,114 @@ const style = [
   .ph {
     position: relative;
     isolation: isolate;
+    display: grid;
+    align-items: center;
     overflow: hidden;
-    padding-block: clamp(4.5rem, 11vw, 8.5rem) clamp(3rem, 6vw, 5rem);
-    --ph-hue: var(--hue-blue);
+    border-bottom: 1px solid var(--border);
+    background: radial-gradient(65% 120% at 84% 50%, #233643, transparent);
   }
-
-  /* The hairline the header and footer draw, closing the opening. */
-  .ph::after {
-    content: '';
-    position: absolute;
-    inset-inline: 0;
-    inset-block-end: 0;
-    height: 1px;
-    background: var(--brand-ramp);
-    opacity: 0.35;
-    mask-image: linear-gradient(90deg, transparent, #000 20%, #000 80%, transparent);
-  }
-
-  /*
-   * The frames' light, without a frame: two soft pools in the ramp's own hues
-   * and a fine technical grid fading out from the top-left, where the headline
-   * sits. Kept dim — the faintest text on it still clears 4.5:1.
-   */
-  .ph-sky {
-    position: absolute;
-    inset: 0;
-    z-index: -2;
-    pointer-events: none;
-    background:
-      radial-gradient(
-        55% 70% at 12% 0%,
-        color-mix(in srgb, var(--ph-hue) 13%, transparent),
-        transparent 70%
-      ),
-      radial-gradient(45% 65% at 88% 8%, rgb(139 108 246 / 0.1), transparent 70%),
-      radial-gradient(40% 60% at 70% 110%, rgb(242 135 92 / 0.06), transparent 70%);
-  }
-
-  .ph-sky::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background-image:
-      linear-gradient(rgb(255 255 255 / 0.035) 1px, transparent 1px),
-      linear-gradient(90deg, rgb(255 255 255 / 0.035) 1px, transparent 1px);
-    background-size: 56px 56px;
-    mask-image: radial-gradient(70% 90% at 20% 0%, #000, transparent 75%);
-  }
-
   .ph-inner {
+    padding: clamp(3.5rem, 5.8vw, 6rem) var(--edge);
     position: relative;
   }
-
   .ph-eyebrow {
     display: flex;
+    gap: 1em;
     align-items: center;
-    gap: var(--space-3);
-    margin-block-end: var(--space-6);
-    font-family: var(--font-mono);
+    color: var(--ph-hue, var(--copper));
     font-size: var(--text-xs);
-    letter-spacing: 0.18em;
+    font-weight: 620;
+    letter-spacing: 0.15em;
     text-transform: uppercase;
-    color: var(--text-muted);
+    margin-bottom: 2.4em;
   }
-
-  .ph-no {
-    color: var(--text);
-  }
-
   .ph-rule {
-    width: 2.5rem;
+    width: 2.6rem;
     height: 1px;
-    flex: none;
-    background: var(--brand-ramp);
+    background: currentColor;
+    opacity: 0.65;
   }
-
   .ph-title {
-    max-width: 18ch;
-    font-size: clamp(2.4rem, 6.2vw, 4.6rem);
-    font-weight: 600;
+    font-size: clamp(2.6rem, 5.25vw, 5.4rem);
     line-height: 1.02;
-    letter-spacing: -0.032em;
+    letter-spacing: -0.058em;
+    font-weight: 540;
+    text-wrap: balance;
   }
-
   .ph--compact .ph-title {
-    max-width: 22ch;
-    font-size: clamp(2.1rem, 4.8vw, 3.6rem);
-    line-height: 1.06;
+    font-size: clamp(2.3rem, 4.6vw, 4.8rem);
   }
-
-  /* The home page's emphasis: the brand ramp, never through cyan. */
   .ph-title :global(em) {
     font-style: normal;
-    color: var(--hue-violet);
+    color: var(--copper);
   }
-
-  @supports ((-webkit-background-clip: text) or (background-clip: text)) {
-    .ph-title :global(em) {
-      background-image: var(--brand-ramp);
-      -webkit-background-clip: text;
-      background-clip: text;
-      -webkit-text-fill-color: transparent;
-      -webkit-box-decoration-break: clone;
-      box-decoration-break: clone;
-    }
-  }
-
-  @media (forced-colors: active) {
-    .ph-title :global(em) {
-      background: none;
-      -webkit-text-fill-color: CanvasText;
-      color: CanvasText;
-    }
-  }
-
   .ph-lede {
-    margin-block-start: var(--space-6);
-    max-width: 60ch;
-    font-size: clamp(1.05rem, 1.6vw, 1.25rem);
-    line-height: 1.6;
-    color: var(--text-muted);
+    margin-top: 1.45rem;
+    font-size: clamp(1.05rem, 1.4vw, 1.32rem);
+    letter-spacing: -0.014em;
+    line-height: 1.53;
+    color: #e1e6ea;
+    max-width: 46ch;
   }
-
   .ph-meta {
-    margin-block-start: var(--space-8);
+    margin-top: 2rem;
   }
-
-  /* ── The scene ────────────────────────────────────────────────────── */
-
   .ph-scene {
-    position: relative;
+    position: absolute;
+    inset: 0 0 0 auto;
+    width: 62%;
     z-index: -1;
     pointer-events: none;
+    mix-blend-mode: lighten;
+    mask-image:
+      linear-gradient(90deg, transparent 1%, rgb(0 0 0 / 0.12) 22%, #000 51%),
+      linear-gradient(0deg, transparent, #000 18%, #000 82%, transparent);
+    mask-composite: intersect;
   }
-
   .ph-scene :global(.ph-plate) {
     width: 100%;
     height: 100%;
-    background: transparent;
   }
-
-  /*
-   * PATCHES AND SCREENS, PLACED IN THE PICTURE'S OWN COORDINATES.
-   *
-   * The plate is drawn with object-fit: cover on a focal point, so a point of
-   * the picture lands somewhere that depends on the frame's shape. The inner
-   * box below is sized and offset exactly as cover sizes and offsets the
-   * image — the larger of fit-to-width and fit-to-height, shifted by the focal
-   * fraction — using the scene as a size container, so a region given in
-   * percent of the plate lands on the same pixels at every width. The two
-   * outer layers carry the plate's own two animations, so a patch never
-   * slides off what it covers. Every plate is 2528 x 1696; type on a screen is
-   * sized in plate pixels (--u), as the home page sizes its own, so it scales
-   * with the picture it is written on.
-   */
+  .ph-scene :global(.plate-img img) {
+    filter: grayscale(0.83) sepia(0.56) brightness(1.21) contrast(1.13);
+  }
+  @media (min-width: 900px) {
+    .ph--art {
+      min-height: 35vw;
+    }
+    .ph--art .ph-inner {
+      width: 55%;
+      padding-right: 1.5vw;
+    }
+  }
+  @media (max-width: 899.98px) {
+    .ph {
+      background: radial-gradient(90% 55% at 72% 0%, #293d4c, transparent);
+    }
+    .ph-scene {
+      position: relative;
+      width: 100%;
+      height: clamp(12.5rem, 56vw, 24rem);
+      mask-image: linear-gradient(transparent, #000 16%, #000 72%, transparent);
+      mask-composite: add;
+    }
+    .ph-scene :global(.ph-plate img) {
+      object-position: var(--ph-focus-narrow);
+    }
+    .ph-inner {
+      padding-block: 1rem 2.6rem;
+    }
+    .ph-eyebrow {
+      margin-bottom: 1.4em;
+    }
+    .ph-title {
+      font-size: clamp(2.35rem, 8.7vw, 4.25rem);
+      text-wrap: pretty;
+    }
+    .ph--compact .ph-title {
+      font-size: clamp(2.1rem, 7.6vw, 3.75rem);
+    }
+  }
   .ph-marks {
     position: absolute;
     inset: 0;
@@ -394,321 +280,10 @@ const style = [
     height: 100%;
   }
 
-  .ph-screen {
-    --u: calc(100cqw / 2528);
-    --ph-ink: var(--hue-violet);
-
-    position: absolute;
-    left: var(--x);
-    top: var(--y);
-    width: var(--w);
-    height: var(--h);
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    gap: calc(10 * var(--u));
-    padding: calc(16 * var(--u)) calc(22 * var(--u));
-    border: 1px solid color-mix(in srgb, var(--ph-ink) 38%, transparent);
-    border-radius: calc(14 * var(--u));
-    background:
-      radial-gradient(
-        120% 90% at 50% 0%,
-        color-mix(in srgb, var(--ph-ink) 16%, transparent),
-        transparent 70%
-      ),
-      rgb(6 9 16 / 0.72);
-    box-shadow:
-      0 0 calc(36 * var(--u)) color-mix(in srgb, var(--ph-ink) 22%, transparent),
-      inset 0 0 calc(24 * var(--u)) color-mix(in srgb, var(--ph-ink) 10%, transparent);
-    overflow: hidden;
-  }
-
-  .ph-screen--now {
-    --ph-ink: var(--hue-ember);
-  }
-
-  .ph-screen p {
-    margin: 0;
-  }
-
-  .ph-screen__kicker {
-    font-family: var(--font-mono);
-    font-size: calc(21 * var(--u));
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: color-mix(in srgb, var(--ph-ink) 70%, white);
-  }
-
-  .ph-screen__title {
-    font-size: calc(31 * var(--u));
-    font-weight: 500;
-    line-height: 1.2;
-    color: var(--text);
-    text-wrap: balance;
-  }
-
-  .ph-screen__short {
-    display: none;
-    white-space: pre-line;
-    line-height: 1.15;
-    font-family: var(--font-mono);
-    font-size: calc(54 * var(--u));
-    letter-spacing: 0.04em;
-    text-align: center;
-    color: color-mix(in srgb, var(--ph-ink) 55%, white);
-  }
-
-  /* Phones and tablets, where the picture is narrower than the page: plate-
-     pixel type would be too small to read, so each screen shows one large
-     short mark instead. */
-  @media (max-width: 899.98px) {
-    .ph-screen {
-      align-items: center;
-      padding: 0;
-    }
-
-    .ph-screen__kicker,
-    .ph-screen__title {
-      display: none;
-    }
-
-    .ph-screen__short {
-      display: block;
-    }
-  }
-
-  @media (min-width: 900px) {
-    .ph-screen--narrow {
-      display: none;
-    }
-  }
-
   @media (max-width: 899.98px) {
     .ph-marks__plate {
       left: calc((100cqw - max(100cqw, 100cqh * var(--ph-a))) * var(--ph-fx-n));
       top: calc((100cqh - max(100cqh, 100cqw / var(--ph-a))) * var(--ph-fy-n));
-    }
-  }
-
-  /* The floor the type stands on: the scene falls away into the page. */
-  .ph-scene::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-  }
-
-  /* One pass of light across the scene as the page opens, as the home
-     page's frames are swept on arrival. */
-  .ph-sweep {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    opacity: 0;
-    background: linear-gradient(
-      100deg,
-      transparent 35%,
-      rgb(176 150 255 / 0.12) 48%,
-      rgb(255 255 255 / 0.06) 50%,
-      transparent 62%
-    );
-    background-size: 250% 100%;
-  }
-
-  .ph-shade,
-  .ph-light {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    opacity: 0;
-    transition: opacity 0.6s ease;
-  }
-
-  .ph-shade {
-    background: radial-gradient(
-      circle 600px at var(--lx, 50%) var(--ly, 50%),
-      transparent 30%,
-      rgb(5 7 12 / 0.22) 100%
-    );
-  }
-
-  .ph-light {
-    background:
-      radial-gradient(
-        circle 150px at var(--lx, 50%) var(--ly, 50%),
-        rgb(214 204 255 / 0.16),
-        rgb(139 108 246 / 0.06) 55%,
-        transparent 100%
-      ),
-      radial-gradient(
-        circle 440px at var(--lx, 50%) var(--ly, 50%),
-        rgb(124 146 255 / 0.05),
-        transparent 100%
-      );
-    mix-blend-mode: screen;
-  }
-
-  .ph[data-lit] .ph-shade,
-  .ph[data-lit] .ph-light {
-    opacity: 1;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .ph-shade,
-    .ph-light {
-      display: none;
-    }
-  }
-
-  /* Phones and small tablets: the scene is a picture under the header and
-     the type rises out of its foot. */
-  @media (max-width: 899.98px) {
-    .ph--art {
-      padding-block-start: 0;
-    }
-
-    .ph--art .ph-scene {
-      aspect-ratio: 4 / 3;
-      max-height: 62svh;
-      width: 100%;
-    }
-
-    .ph--art .ph-scene :global(.ph-plate img) {
-      object-position: var(--ph-focus-narrow);
-    }
-
-    .ph--art .ph-scene::after {
-      background:
-        linear-gradient(to bottom, rgb(10 14 21 / 0.45) 0%, transparent 22%),
-        linear-gradient(to top, var(--bg) 2%, rgb(10 14 21 / 0.7) 22%, transparent 55%);
-    }
-
-    .ph--art .ph-inner {
-      margin-block-start: -3.5rem;
-    }
-  }
-
-  /* Wide screens: the scene fills the right two-thirds, the type the left. */
-  @media (min-width: 900px) {
-    .ph--art {
-      display: flex;
-      align-items: center;
-      min-height: clamp(540px, 80svh, 860px);
-      padding-block: clamp(5rem, 9vw, 7.5rem) clamp(3.5rem, 6vw, 5rem);
-    }
-
-    .ph--art .ph-scene {
-      position: absolute;
-      inset-block: 0;
-      inset-inline-end: 0;
-      width: 68%;
-      /*
-       * Feathered, not cut: the scene fades to nothing at its left edge, so
-       * the opening's light and grid run under it unbroken. A solid fill there
-       * drew a hard vertical line a third of the way across the page.
-       */
-      mask-image: linear-gradient(90deg, transparent 0%, #000 46%);
-    }
-
-    .ph--art .ph-scene::after {
-      background:
-        linear-gradient(90deg, rgb(10 14 21 / 0.7) 0%, rgb(10 14 21 / 0.35) 34%, transparent 58%),
-        linear-gradient(to top, var(--bg) 0%, rgb(10 14 21 / 0.55) 16%, transparent 40%),
-        linear-gradient(to bottom, rgb(10 14 21 / 0.6) 0%, transparent 18%);
-    }
-
-    .ph--art .ph-inner {
-      width: 100%;
-    }
-
-    /* Pills and tags stay in the type's column, on the dark side of the scene. */
-    .ph--art .ph-meta {
-      max-width: min(50vw, 40rem);
-    }
-
-    .ph--art .ph-title,
-    .ph--art .ph-lede {
-      max-width: min(44vw, 36rem);
-    }
-
-    .ph--art .ph-title {
-      text-shadow: 0 2px 28px rgb(5 7 12 / 0.65);
-    }
-
-    .ph--art .ph-lede {
-      text-shadow: 0 1px 14px rgb(5 7 12 / 0.9);
-    }
-
-    .ph--art.ph--compact .ph-title {
-      max-width: min(46vw, 40rem);
-    }
-  }
-
-  /*
-   * MOTION — decoration over a page complete without it.
-   *
-   * The scene settles from a slight push-in as the page opens and one band of
-   * light crosses it; then, where the browser runs scroll timelines, it drifts
-   * slower than the page as the opening scrolls away. Only `scale` and
-   * `translate` move, so nothing is laid out again.
-   */
-  @media (prefers-reduced-motion: no-preference) {
-    .ph--art .ph-scene :global(.ph-plate img) {
-      animation: ph-settle 1.5s cubic-bezier(0.16, 1, 0.3, 1) both;
-    }
-
-    .ph-sweep {
-      animation: ph-sweep 1.5s cubic-bezier(0.4, 0, 0.2, 1) 0.2s 1 both;
-    }
-
-    .ph-marks__settle {
-      animation: ph-settle 1.5s cubic-bezier(0.16, 1, 0.3, 1) both;
-    }
-
-    @supports (animation-timeline: scroll()) {
-      .ph--art .ph-scene :global(.ph-plate),
-      .ph-marks {
-        animation: ph-drift linear both;
-        animation-timeline: scroll(root);
-        animation-range: 0 100vh;
-      }
-    }
-  }
-
-  @keyframes ph-settle {
-    from {
-      scale: 1.07;
-    }
-
-    to {
-      scale: 1;
-    }
-  }
-
-  @keyframes ph-sweep {
-    0% {
-      opacity: 0;
-      background-position: 120% 0;
-    }
-
-    15%,
-    80% {
-      opacity: 1;
-    }
-
-    100% {
-      opacity: 0;
-      background-position: -60% 0;
-    }
-  }
-
-  @keyframes ph-drift {
-    from {
-      translate: 0 0;
-    }
-
-    to {
-      translate: 0 14%;
     }
   }
 </style>

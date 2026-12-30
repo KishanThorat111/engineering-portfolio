@@ -129,8 +129,7 @@ button {
 button svg {
   width: 26px;
 }
-button:after {
-  content: '↗';
+button > span[aria-hidden] {
   margin-left: auto;
   color: var(--copper);
   font-size: 1.15em;

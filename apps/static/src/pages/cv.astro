@@ -34,14 +34,6 @@ const groups = CV_GROUPS.map((group) => ({
     <JsonLd data={profilePageSchema(Astro.site!, '/cv', `${SITE.name} — CV`, description)} />
   </Fragment>
 
-  {
-    /* The home page's opening scene, behind the top of the document on screen.
-      Never printed: paper and the PDF stay exactly as they were. */
-  }
-  <div class="cv-scene no-print">
-    <PlateImage id="enter" priority="eager" sizes="100vw" focus="56% 40%" />
-  </div>
-
   <div class="container cv-page">
     <div class="cv-actions no-print">
       <p class="cv-eyebrow">
@@ -52,6 +44,14 @@ const groups = CV_GROUPS.map((group) => ({
 
     <article class="cv">
       <header class="cv-header">
+        <div class="cv-scene no-print">
+          <PlateImage
+            id="enter"
+            priority="eager"
+            sizes="(min-width: 850px) 44vw, 65vw"
+            focus="55% 46%"
+          />
+        </div>
         <h1>{SITE.name}</h1>
         <p class="cv-title">{SITE.role}</p>
         <ul class="cv-contact">
@@ -331,130 +331,156 @@ const groups = CV_GROUPS.map((group) => ({
     color: var(--text-muted);
   }
 
-  /*
-   * ON SCREEN, A DOCUMENT IN THE SITE'S OWN MATERIAL (Oct 2026).
-   *
-   * Everything here is screen-only, so paper — and the PDF scripts/cv-pdf.mjs
-   * captures from the print rules below — is untouched. The CV sits centred
-   * as one panel of the inner pages' glass with the brand ramp along its top,
-   * under a bar carrying the page's number and the download.
-   */
+  /* Keep the screen hierarchy independent from the print stylesheet. */
   @media screen {
-    .cv-scene {
-      position: relative;
-      height: clamp(220px, 34vw, 420px);
-    }
-
-    .cv-scene :global(.plate-img) {
-      height: 100%;
-      background: transparent;
-    }
-
-    .cv-scene::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(
-        to top,
-        var(--bg) 0%,
-        rgb(10 14 21 / 0.4) 45%,
-        rgb(10 14 21 / 0.25) 100%
-      );
-    }
-
     .cv-page {
-      position: relative;
-      margin-block-start: clamp(-260px, -22vw, -120px);
-      padding-block: 0 var(--space-24);
+      padding-block: 2rem 6rem;
+      max-width: 73rem;
     }
-
-    .cv-actions {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: var(--space-4);
-      max-width: 54rem;
-      margin-inline: auto;
-      margin-block-end: var(--space-6);
-    }
-
+    .cv-actions,
     .cv-eyebrow {
       display: flex;
       align-items: center;
-      gap: var(--space-3);
-      font-family: var(--font-mono);
-      font-size: var(--text-xs);
-      letter-spacing: 0.18em;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .cv-actions {
+      justify-content: space-between;
+      margin-bottom: 1.5rem;
+    }
+    .cv-eyebrow {
+      color: var(--copper);
+      font-size: 0.78rem;
+      letter-spacing: 0.15em;
       text-transform: uppercase;
-      color: var(--text-muted);
+      font-weight: 620;
     }
-
-    .cv-no {
-      color: var(--text);
-    }
-
     .cv-rule {
-      width: 2.5rem;
+      width: 2.6rem;
       height: 1px;
-      background: var(--brand-ramp);
+      background: currentColor;
     }
-
     .cv {
+      max-width: none;
+    }
+    .cv-header {
       position: relative;
-      max-width: 54rem;
-      margin-inline: auto;
-      padding: var(--space-8) var(--space-6);
-      background: var(--glass-bg);
-      background-image: radial-gradient(60% 30% at 0% 0%, rgb(76 134 255 / 0.08), transparent 70%);
-      border: var(--border-width) solid var(--glass-edge);
-      border-radius: var(--radius-xl);
+      isolation: isolate;
+      padding-block: 2.3rem 3.8rem;
     }
-
-    .cv::before {
-      content: '';
+    .cv-scene {
       position: absolute;
-      inset-inline: var(--space-8);
-      inset-block-start: -1px;
-      height: 2px;
-      background: var(--brand-ramp);
+      inset: -1rem 0 0 auto;
+      width: 49%;
+      pointer-events: none;
+      z-index: -1;
+      mask-image:
+        linear-gradient(90deg, transparent, #000 55%),
+        linear-gradient(transparent, #000 16%, #000 85%, transparent);
+      mask-composite: intersect;
+      mix-blend-mode: lighten;
     }
-
+    .cv-scene :global(.plate-img) {
+      height: 100%;
+    }
     .cv-header h1 {
-      font-size: clamp(2rem, 5vw, 3rem);
-      letter-spacing: -0.03em;
+      font-size: clamp(2.5rem, 6vw, 5.4rem);
+      letter-spacing: -0.062em;
       line-height: 1.05;
     }
-
+    .cv-title {
+      color: var(--copper);
+      font-size: clamp(1.24rem, 2.2vw, 1.85rem);
+      letter-spacing: -0.036em;
+      line-height: 1.3;
+      max-width: 58%;
+    }
+    .cv-contact {
+      max-width: 57%;
+      font: 450 0.99rem/1.55 var(--font-sans);
+      gap: 0.6rem 1.25rem;
+      letter-spacing: -0.01em;
+      overflow-wrap: anywhere;
+    }
+    .cv-contact li:first-child {
+      width: 100%;
+    }
+    .cv-section {
+      margin: 0;
+      padding-block: 2.6rem;
+      border-top: 1px solid var(--border-strong);
+      line-height: 1.65;
+    }
     .cv-section > h2 {
-      display: flex;
-      align-items: center;
-      gap: var(--space-3);
-      border-block-end-color: var(--glass-edge);
-      letter-spacing: 0.16em;
+      font: 560 1.55rem/1.18 var(--font-sans);
+      letter-spacing: -0.04em;
+      text-transform: none;
+      color: var(--copper);
+      border: none;
+      padding: 0;
     }
-
-    .cv-section > h2::before {
-      content: '';
-      width: 1.5rem;
-      height: 1px;
-      background: var(--brand-ramp);
+    .role-head h3 {
+      font-size: 1.21rem;
+      letter-spacing: -0.024em;
     }
-
     .role-period {
-      padding: 0.25rem 0.6rem;
-      border: var(--border-width) solid var(--glass-edge-strong);
-      border-radius: 999px;
+      color: var(--copper);
+      font-size: 0.8rem;
+    }
+    .role + .role {
+      border-top: 1px solid var(--border);
+      padding-top: 2rem;
+    }
+    .role-bullets li::marker {
+      color: var(--copper);
+    }
+    .skill dd {
+      overflow-wrap: anywhere;
     }
   }
-
-  @media screen and (min-width: 768px) {
-    .cv {
-      padding: var(--space-12);
+  @media screen and (min-width: 920px) {
+    .cv-section {
+      display: grid;
+      grid-template-columns: 23% minmax(0, 1fr);
+      column-gap: 6%;
+      align-items: start;
     }
-
-    .cv::before {
-      inset-inline: var(--space-12);
+    .cv-section > h2 {
+      grid-column: 1;
+      margin-bottom: 0;
+      position: sticky;
+      top: 2rem;
+    }
+    .cv-section > :not(h2) {
+      grid-column: 2;
+    }
+  }
+  @media screen and (max-width: 849px) {
+    .cv-page {
+      padding-top: 1rem;
+    }
+    .cv-header {
+      padding-block: 1rem 2.3rem;
+    }
+    .cv-scene {
+      width: 64%;
+      opacity: 0.28;
+      mask-image:
+        linear-gradient(90deg, transparent, #000),
+        linear-gradient(transparent, #000 22%, transparent 78%);
+    }
+    .cv-title,
+    .cv-contact {
+      max-width: 100%;
+    }
+    .cv-contact {
+      gap: 0.5rem 1rem;
+    }
+    .cv-eyebrow {
+      gap: 0.55rem;
+    }
+    .cv-rule {
+      width: 1.4rem;
     }
   }
 
@@ -566,6 +592,7 @@ const groups = CV_GROUPS.map((group) => ({
       --bg-raised: #ffffff;
       --text: #111111;
       --text-muted: #444444;
+      --text-faint: #768095;
       --border: #cccccc;
       --accent: #111111;
     }

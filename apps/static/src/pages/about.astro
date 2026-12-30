@@ -5,13 +5,7 @@
  * What is deliberately NOT here: the AI-assisted ownership statement. Blueprint
  * §3.3 gives it exactly one appearance on the whole site, on /engineering, and
  * Phase 6 owns it. Repeating it here would weaken it in both places.
- *
- * IN THE HOME PAGE'S LANGUAGE (Oct 2026). The inner pages' hero, the story in
- * one reading column, and the facts a recruiter scans for — where, when, which
- * languages, how to reach me — in a glass card that stays beside it. Every
- * sentence is unchanged; the closing paragraph's two links had lost the spaces
- * before them to HTML compression ("them.The CV", "isa PDF"), and have them
- * back as explicit spaces.
+
  */
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHero from '../components/PageHero.astro';
@@ -47,12 +41,11 @@ const reach = [
   <PageHero
     index="04"
     label="About"
-    compact
     art={{
       plate: 'build',
       focus: '80% 42%',
       focusNarrow: '84% 38%',
-      alt: 'Kishan Thorat looking out over a city at night',
+      alt: 'Illustration of Kishan Thorat looking out over a city at night',
       // Plate 08's two HUD frames hold the home page's labels; here they would
       // be empty boxes, so each is covered by the city beside it.
       patches: [
@@ -61,30 +54,35 @@ const reach = [
       ],
     }}
   >
-    <Fragment slot="title">
-      I came to software from somewhere else, <em>and it shows in how I build.</em>
-    </Fragment>
+    <Fragment slot="title">I’m <em>{SITE.name}.</em></Fragment>
+    <p slot="lede">
+      Before I wrote software, I supervised operations and taught. Both jobs still shape how I
+      design systems and explain them to the people who keep them running.
+    </p>
+    <div class="next-actions">
+      <Button href="/experience/">Experience <span aria-hidden="true">↗</span></Button>
+      <Button href="/cv/" variant="secondary">View CV</Button>
+    </div>
   </PageHero>
 
   <section class="band">
     <div class="container about-layout">
       <div class="body-copy prose story">
         <p>
-          I studied electrical and electronics engineering, and then, from 2018 to 2022, did not
-          write software. I supervised operations, and I taught. Both left marks. Running operations
-          is where I learned that a system is not finished when it works — it is finished when
-          someone can keep it running on a bad day. Teaching is where the documentation habit came
-          from: if you cannot explain a thing plainly, you do not yet understand it.
+          I studied electrical and electronics engineering. From 2018 to 2022 I worked in operations
+          and teaching. Running operations is where I learned that a system is not finished when it
+          works — it is finished when someone can keep it running on a bad day. Teaching is where
+          the documentation habit came from: if you cannot explain a thing plainly, you do not yet
+          understand it.
         </p>
 
         <p>
-          I moved into software deliberately in 2022, not as a pivot away from something but towards
-          this. The first work was freelance full-stack delivery for UK companies. From January 2023
-          to October 2025 I was a software engineer at Delisys Technologies, a UK company: fixing
-          defects, shipping features and testing every release of its web products. From November
-          2025 to November 2026 I was a software engineer at Vedha IT Solutions, delivering features
-          on a cloud business-operations platform and running a self-hosted n8n automation platform
-          for its customers.
+          I started building software professionally in 2022, delivering freelance full-stack
+          projects for UK companies. From January 2023 to October 2025 I was a software engineer at
+          Delisys Technologies, a UK company: fixing defects, shipping features and testing every
+          release of its web products. From November 2025 to November 2026 I was a software engineer
+          at Vedha IT Solutions, delivering features on a cloud business-operations platform and
+          running a self-hosted n8n automation platform for its customers.
         </p>
 
         <p>
@@ -95,9 +93,8 @@ const reach = [
         </p>
 
         <p class="pull">
-          That last part matters more to me than the count. Anyone can ship something. Staying on
-          the hook for it — being the person who finds out first when it breaks — is a different
-          job, and it is the one I have chosen.
+          I want to be the person who finds out when a system breaks. Owning the consequences of a
+          design changes the decisions I make before it ships.
         </p>
 
         <h2>Away from the keyboard</h2>
@@ -123,7 +120,7 @@ const reach = [
         <div class="card">
           <PlateImage
             id="think"
-            alt="Kishan Thorat"
+            alt="Illustration of Kishan Thorat at his desk"
             sizes="(min-width: 960px) 1150px, 170vw"
             cx={0.725}
             cy={0.36}
@@ -164,7 +161,7 @@ const reach = [
   <section class="band band--last">
     <div class="container">
       <div class="next" data-reveal>
-        <SectionHeader kicker="Next" title="The engineering is the evidence" emphasis="evidence" />
+        <SectionHeader kicker="Next" title="Explore the evidence" emphasis="evidence" />
         <p class="body-copy narrow">
           The systems above are described in full, including what is wrong with them.{' '}
           <a href="/cv">The CV</a> has the short version, and there is{' '}
@@ -196,24 +193,25 @@ const reach = [
 
   @media (min-width: 960px) {
     .about-layout {
-      grid-template-columns: minmax(0, 1fr) 19rem;
+      grid-template-columns: minmax(0, 1fr) minmax(19rem, 32%);
       gap: var(--space-16);
     }
   }
 
   .story {
     font-size: var(--text-md);
+    max-width: 66ch;
     line-height: 1.75;
   }
 
   /* The paragraph the page turns on, given the weight it carries. */
   .pull {
-    padding: var(--space-6);
-    background: var(--glass-bg);
-    border: var(--border-width) solid var(--glass-edge);
-    border-inline-start: 2px solid var(--hue-violet);
-    border-radius: var(--radius-lg);
-    color: var(--text);
+    padding: 1.6em 0;
+    border-block: 1px solid var(--border-strong);
+    font-size: 1.35em;
+    letter-spacing: -0.03em;
+    line-height: 1.4;
+    color: var(--copper);
   }
 
   .story h2 {
@@ -238,15 +236,6 @@ const reach = [
     background-image: radial-gradient(80% 60% at 0% 0%, rgb(76 134 255 / 0.12), transparent 70%);
     border: var(--border-width) solid var(--glass-edge);
     border-radius: var(--radius-xl);
-  }
-
-  .card::after {
-    content: '';
-    position: absolute;
-    inset-inline: 0;
-    inset-block-start: 0;
-    height: 2px;
-    background: var(--brand-ramp);
   }
 
   /* The portrait across the head of the card, fading into it; the mark
@@ -361,7 +350,7 @@ const reach = [
   .next-actions {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-4);
+    gap: 0.7rem;
     margin-block-start: var(--space-8);
   }
 </style>

@@ -921,6 +921,50 @@ h2 {
   border-block-end: 1px solid var(--border);
 }
 
+/* Constrain the fixed canvas and labels to the station track. Their
+ * viewport leaves with the final station before the transcript enters. */
+.station-tour {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.station-tour > * {
+  grid-area: 1 / 1;
+}
+.station-viewport {
+  align-self: start;
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  z-index: 1;
+  contain: layout paint;
+}
+.station-static .archive-return {
+  display: inline-block;
+  position: static;
+  margin: var(--space-4);
+}
+
+/* Keep a return route and the provenance visible over the historical world. */
+.archive-return {
+  position: fixed;
+  top: clamp(3.7rem, 7vh, 5rem);
+  right: 3vw;
+  z-index: 20;
+  padding: 0.55rem 0.85rem;
+  background: #09131d;
+  border: 1px solid #89674b;
+  color: #f2bd92;
+  font: 520 0.8125rem/1.35 var(--font-sans);
+  text-underline-offset: 0.2em;
+}
+@media (max-width: 720px) {
+  .archive-return {
+    top: 3.65rem;
+    padding-block: 0.32rem;
+    font-size: 0.75rem;
+  }
+}
+
 @media (min-width: 768px) {
   .status-bar {
     padding-inline: clamp(var(--space-4), 5vw, var(--space-12));

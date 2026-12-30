@@ -5004,3 +5004,202 @@ Verification on the local build
   Updated the studio review instructions. Formatting preserved the wording
   and numbering of AGENTS.md and the values in both studio geometry files.
   Local only. No push, remote CI, dependency change or deployment.
+
+## 28 Dec 2026 — Shared reading pages and case studies
+
+About, Experience, Systems, Engineering, the three case studies and the
+screen CV now use the Work palette, mark, typography and contact treatment.
+The same layout covers the error page. Kept the declared illustrations,
+graded them in CSS and removed the decorative cursor and hero sweeps.
+Experience keeps dates on the linked career timeline. The small duplicate
+dates on the illustration clipped on mobile. The menu exposes its links
+directly when scripts are disabled. Updated the static social cards.
+
+The CV, role records, status labels, limitations and dated figures remain
+in their existing sources. The Engineering lead now distinguishes the
+offline menu service from the hospital deployment and the pre-launch
+electrical system. The six featured decisions link to the matching record
+in each case study using the collection ID. The SQL example comes from
+the hospital SQL-first router record. No new employment or metric claims.
+The twelve existing owner requests for demo-tenant screenshots remain open.
+
+Local checks on the combined build
+
+- `npm run verify`, `npm run verify:live`, `npm run format:check`,
+  `npm run audit:prod` and `node scripts/work-verify.mjs` passed.
+  The build checked 556 references, 34 contrast pairings, 13 confidential
+  statements and 22 human and machine consistency checks.
+- `node scripts/reading-pages-verify.mjs` checked eight routes from 320 to
+  3840 pixels, reduced motion, keyboard access, no-script navigation and
+  all six decision fragments against their headings. Gzipped markup and
+  styles ranged from 13,861 to 21,972 bytes excluding images and fonts,
+  with 1,336 bytes of inline JavaScript measured separately per page.
+- Chrome mobile emulation used 390 × 844, 4 Mbps down, 150 ms latency
+  and fourfold CPU slowdown. One Experience load exceeded the 1,800 ms
+  budget at 1,960 ms. Five fresh contexts measured 928–1,752 ms. The
+  unchanged full check then passed at 968–1,108 ms across the eight pages,
+  including Experience at 1,084 ms, with zero CLS. These are lab readings.
+- The three-page A4 print layout was preserved. The first print diff found
+  lighter link rules. Restoring the print token produced zero differing
+  pixels in the full print-media screenshot at 794 px. The served CV PDF
+  matched the existing file byte for byte.
+
+Changes are local for review. No production deployment, push, remote CI,
+dependency change, Worker change or 3D runtime change.
+
+## 29 Dec 2026 — Local visual review and release hold
+
+Reviewed the combined output in Chrome. The ignored `build/inspection/`
+gallery covers 36 built HTML routes and the local operator without a
+session. Desktop and phone captures use 1440 × 900 and 390 × 844. The
+gallery includes the seven 3840 × 2160 homepage states. The archived deep
+links share one tour per viewport. The silent 30 fps screen recordings
+are for visual review and do not measure rendering performance.
+
+- Closing the cutaway reset the menu during its fade, briefly layering the
+  overview over the name. Hid inactive text immediately and kept the
+  incoming fade. Checked the closing frames on both viewports.
+- Applied the portfolio colours and reading hierarchy to the recorded
+  sheets. Exposed all eight names on small screens and added a keyboard
+  route to the sheet. In recorded mode, skip the retired service probes
+  and pending tenant state. The archived experience starts its recording
+  directly and identifies replay in the transcript and demonstration card.
+- The final archived station covered the transcript during scroll. The
+  first sticky layout with a negative margin failed the new boundary
+  assertion. A shared grid track now contains the sticky viewport. The
+  transcript enters as the last station exits.
+- The local 4K pointer run drew 241 frames in 4.0 seconds on the RTX 5060
+  with a 16.8 ms p95 frame interval. The eight reading pages measured
+  820–1072 ms LCP and zero CLS in throttled Chrome mobile emulation.
+  These are local lab observations. Physical phone and screen-reader
+  review are still separate checks.
+- The local build gates passed. The copy check still reports twelve
+  OWNER-INPUT markers. The supplied project directory contained no
+  identifiable demo-tenant product screens for the five clinical, four
+  menu and three electrical views. The existing markers remain in place.
+- The separate production dependency audit failed on two high advisories
+  for domutils 3.2.2 and the dependent css-select path under Astro and
+  SVGO. npm proposed a downgrade to Astro 5.15.9. The installed selector
+  requires domutils ^3.2.2 and the registry returned no newer 3.x release.
+  No forced major override, exception, dependency or gate change was made
+  to bypass this blocker.
+
+Release held locally. No production action, protected ref change, push or
+remote CI run.
+
+## 30 Dec 2026 — Dependency remediation and menu application evidence
+
+- Retained Astro 7 and moved from 7.5.1 to 7.5.5. Updated Satori to
+  0.67.2 and aligned the OpenTelemetry packages with SDK 0.222.0.
+  SVGO 4.1.0 requests older selector majors. The root overrides select
+  css-select 7.0.0 and css-what 8.1.0, pulling in domutils 4.1.2. Glob
+  15.0.20 replaces the affected versions under html-validate and rimraf.
+  Revisit the overrides when upstream ranges include patched versions.
+- Generated the entire lockfile from manifests in a fresh directory.
+  Reproduced it with npm ci in the candidate and again in the project
+  after stopping the previous local Worker that locked workerd.exe.
+  The lockfile was byte-identical after installation. Full npm audit
+  reported zero findings and the unchanged production audit passed.
+  npm 11.6.2 reported overridden transitive ranges as invalid in the
+  candidate. npm 11.21.3 accepted the complete installed tree. Checked
+  SVGO child and attribute selectors, glob discovery of all eleven share
+  images and the dimensions of those images. API types, compilation and
+  telemetry startup passed. The Docker integration suite was not run.
+- Ran a disposable copy of the menu API and public client on loopback
+  with a fresh local PostgreSQL database, its own generated Prisma client,
+  synthetic tenant records and temporary keys. No source environment
+  file was copied. Used the drink imagery from the supplied product
+  walkthrough as demo menu data. The isolated copy emitted a local code
+  instead of its hard-coded public host. Decoded the final image with
+  OpenCV to verify the destination. The temporary app and database
+  were stopped after capture.
+- Replaced the four menu evidence requests with pixel-verified lossless
+  WebP captures, explicit demo captions and full-size links. Checked
+  all four links and rendered images at 320, 390, 768, 1440 and 3840 px.
+  Rebuilt both menu films and the offline review bundle. The menu page
+  measured 22,618 bytes gzipped excluding images and fonts, with 1,336
+  bytes of inline JS measured separately. Throttled local Chrome measured
+  1,044 ms LCP and zero CLS.
+- Local verification, formatting, recorded demonstrations, reading pages
+  and isolated pairing protocol tests passed. The first paired Chrome run
+  failed its QR decode assertion. Two subsequent unmodified runs passed
+  the full flow with fresh sessions at approximately 60 fps on the 4K
+  viewport. This exercised Chrome emulation, not a physical handset.
+- Eight launch blockers remain in the built case studies. The supplied
+  directory contained historical clinical images with unverified data
+  provenance and no identifiable clinical or electrical application tree.
+  No unverified media was added. No deployment, push or remote CI run.
+
+## 30 Dec 2026 — Clinical and electrical demo evidence
+
+- Located WTMS and ELES in the supplied housekeeping and electrical
+  application folders under MY SERVICE. Used disposable local copies with
+  fresh PostgreSQL databases, temporary keys and synthetic tenants. The
+  originals and their databases were untouched. Stopped both copies and
+  removed their temporary application and database directories.
+- Captured the room form after a demo floor assignment, the operations
+  dashboard with rounds and supervisor assignments, an anonymous resolved
+  ticket, the first page of the app's exported report and the kiosk with a
+  camera test pattern. Report totals reflect a short synthetic history.
+  For electrical maintenance, enabled the asset module for the demo tenant
+  and captured a checklist fault, guest report form and asset registry.
+- Replaced the remaining eight gallery requests with 283,798 bytes of
+  lazy-loaded WebP images. Compared decoded RGB pixels against the source
+  captures. Shared the existing menu gallery across the three case studies.
+  All twelve images carry demo captions and full-size links. No unresolved
+  input markers remain in the built HTML.
+- Extended the reading-page browser check to exercise gallery links,
+  dimensions, alternative text and demo labels with JavaScript disabled.
+  Also checked each gallery at 320, 390, 768, 1440 and 3840 px. Regenerated
+  the clinical and electrical scroll films and checked paired playback and
+  full-page views over loopback and from the local review file.
+- Local verification, both npm audits, API types and compilation, recorded
+  demonstrations, reading pages, work, hero and pairing checks passed.
+  Mobile Chrome with simulated 4G and 4x CPU slowdown measured 1,096 ms LCP
+  for clinical and 1,104 ms for electrical with zero CLS on both. Chrome
+  measured 60 fps rounded for 4K pointer motion and paired ticket handling
+  on the RTX 5060 laptop. The controller was browser-emulated.
+- These results cover the local build. Physical handset and screen-reader
+  checks, the Docker integration suite and remote CI remain unverified.
+  No push or deployment.
+
+## 30 Dec 2026 — Release candidate checks
+
+- Started PostgreSQL 17 and Redis 7 in a separate loopback Docker project.
+  All 122 API tests passed. Queried the seven tenant tables for enabled and
+  forced row security. Built the API image and counted four SQL migrations.
+  The first recording check reused the rate-limit tests' Redis namespace
+  and correctly received 429. Repeated in an isolated Redis namespace as
+  in CI. All five exchanges conformed and the tampered copy failed.
+- Lighthouse found 68–70 performance on the mobile home page and 88 on
+  work. Kept the enforcing thresholds. Portrait touch devices now start
+  with a frame captured from the running WebGL renderer and start 3D on
+  first input. Inspect preserves the first activation. Pointer desktops
+  still launch immediately. Added a 768 px variant of the work cutaway.
+  The real WebGL browser checks measured 417,849 desktop and 493,011
+  portrait bytes through first render, with 60 fps rounded on the RTX
+  5060 laptop at 4K during pointer motion.
+- The operator buttons included decorative arrows in their accessible
+  names. Moved the arrows out of the accessibility tree and tested exact
+  button names and status text at every ticket transition on both clients.
+  The test used a second Chrome context through the Wi-Fi address.
+  Physical handset and audible screen-reader verification remain separate.
+- Enabled the same CI and API push checks on the redesign branch without
+  changing protected references or enabling any deployment job. This entry
+  precedes the remote results and does not record a production release.
+
+### Local rerun on 30 Dec 2026
+
+All 30 Lighthouse runs on the ten configured pages passed. Performance
+was 99–100 and all accessibility, best practices and SEO scores were 100.
+The opening home page on a portrait touch device measures the preview.
+Separate tests activated WebGL and covered the initial tap, scrolling,
+keyboard, reduced motion, missing WebGL and an unavailable renderer chunk.
+The work, reading, archive, pairing and hero suites passed. Additional
+axe checks on 13 inspection and pairing states returned no violations.
+
+Wrangler authenticated and the static asset dry run passed. Automatic
+approval review blocked publication of the feature history to the public
+source repository pending explicit authorization. No remote CI result,
+physical handset result, audible screen-reader result or release is
+claimed here.

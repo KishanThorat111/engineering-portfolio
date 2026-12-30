@@ -15,7 +15,7 @@ name: API
 
 on:
   push:
-    branches: [main]
+    branches: [main, feat/astra-redesign]
     paths:
       - 'services/api/**'
       - 'infra/**'

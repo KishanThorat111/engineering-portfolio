@@ -1,0 +1,118 @@
+---
+interface Props {
+  folder: 'menu' | 'clinical' | 'electrical';
+  captures: {
+    id: string;
+    title: string;
+    alt: string;
+    caption: string;
+    width: number;
+    height: number;
+  }[];
+}
+
+const { folder, captures } = Astro.props;
+---
+
+<div class="product-views">
+  <p class="capture-note">Recorded demonstration · Local build · 30 Dec 2026</p>
+  {
+    captures.map(({ id, title, alt, caption, width, height }) => (
+      <figure class:list={['capture', { portrait: height > width, report: id === 'report' }]}>
+        <a
+          href={`/evidence/${folder}/${id}.webp`}
+          aria-label={`Open full-size image of ${title.toLowerCase()}`}
+        >
+          <img
+            src={`/evidence/${folder}/${id}.webp`}
+            alt={alt}
+            width={width}
+            height={height}
+            loading="lazy"
+            decoding="async"
+          />
+          <span aria-hidden="true">Full size ↗</span>
+        </a>
+        <figcaption>
+          <h3>{title}</h3>
+          <p>{caption}</p>
+          <small>Demo tenant · Synthetic records</small>
+        </figcaption>
+      </figure>
+    ))
+  }
+</div>
+
+<style>
+  .product-views {
+    grid-column: 1 / -1;
+    display: grid;
+    gap: var(--space-8);
+    min-width: 0;
+  }
+  .capture-note,
+  .capture small,
+  .capture a span {
+    color: var(--copper);
+    font: 500 0.8125rem/1.6 var(--font-mono);
+  }
+  .capture {
+    display: grid;
+    margin: 0;
+    gap: var(--space-4);
+    padding-block-end: var(--space-8);
+    border-block-end: 1px solid var(--border);
+  }
+  .capture a {
+    display: grid;
+    gap: var(--space-2);
+    text-align: right;
+    cursor: zoom-in;
+    text-decoration: none;
+  }
+  .capture a:hover span,
+  .capture a:focus-visible span {
+    text-decoration: underline;
+  }
+  .capture img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: var(--radius);
+  }
+  .portrait a {
+    width: min(100%, 17rem);
+    justify-self: center;
+  }
+  .report a {
+    width: min(100%, 25rem);
+  }
+  .capture h3 {
+    font-size: clamp(1.4rem, 2.2vw, 2rem);
+    letter-spacing: -0.04em;
+    line-height: 1.14;
+    margin: 0;
+  }
+  .capture p {
+    color: var(--text-muted);
+    margin: var(--space-3) 0;
+    max-width: 55ch;
+  }
+  @media (min-width: 760px) {
+    .portrait {
+      grid-template-columns: minmax(14rem, 0.85fr) 1.15fr;
+      gap: var(--space-8);
+      align-items: center;
+    }
+    .capture:not(.portrait) figcaption {
+      display: grid;
+      grid-template-columns: 2fr 3fr;
+      gap: var(--space-2) var(--space-4);
+      align-content: start;
+    }
+    .capture:not(.portrait) p {
+      grid-area: 1 / 2 / 3 / 3;
+      margin: 0;
+    }
+  }
+</style>

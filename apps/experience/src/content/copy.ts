@@ -27,11 +27,7 @@ export const COPY = {
   disclosure: {
     label: 'DEMO PLANE',
     short: 'A real system, built to be attacked. Separate from anything in production.',
-    full:
-      'This is the demo plane. It is a physically separate database with no path to any ' +
-      'production system, every tenant it creates is destroyed on a TTL by a scheduled job, ' +
-      'and it is deliberately attackable. Nothing here is a simulation: every event you see ' +
-      'is a committed audit row.',
+    full: 'The demonstration used a separate database and temporary tenants. A scheduled job removed expired tenants. The event log shows audit entries from the session identified above.',
   },
 
   /** The five-beat arc, §2.1. Names and one honest line each. */
@@ -67,13 +63,13 @@ export const COPY = {
 
   /** The accessible document. This is the page when the canvas is not. */
   document: {
-    title: 'A live demonstration plane',
+    title: 'A multi-tenant demonstration',
     intro:
       'This page renders a real multi-tenant system from its own telemetry. Everything drawn ' +
       'here is described in text below, and the text is the authoritative version: if the ' +
       'scene and this document ever disagree, believe the document.',
     sceneSummary: 'What the scene is showing',
-    eventLogHeading: 'Live event log',
+    eventLogHeading: 'Session event log',
     eventLogDescription:
       'Every event the system has emitted since this page loaded, newest first. Each one is a ' +
       'committed audit row with its own identifier.',
@@ -99,11 +95,8 @@ export const COPY = {
   /** §6.3. Degraded says so, in the world, in plain words. */
   degraded: {
     badge: 'REPLAY',
-    heading: 'The live plane is unreachable',
-    body:
-      'This is a recording of real traces captured from this system, replayed at the speed ' +
-      'they actually happened. It is not live and it is not pretending to be. The control ' +
-      'plane is a single VM; when it is down, it is down.',
+    heading: 'Recorded demonstration',
+    body: 'The event log replays a captured session. The events below belong to that session.',
     recordedNote: 'Recorded from a real session',
   },
 
@@ -222,26 +215,17 @@ export const COPY = {
   /* --- P6: the estate (§2.7) and the record (§2.8) -------------------- */
   estate: {
     heading: 'One node of four',
-    lede:
-      'The system you have been inside is the smallest thing here. Beside it are three ' +
-      'platforms other people depend on — and those are not yours to break.',
-    attackable: 'Yours to break. That is what it is for.',
-    notAttackable:
-      'Not attackable, and not reachable from this page. It is load-bearing and I am not ' +
-      'letting anyone near it.',
+    lede: 'Compare the demonstration with the three platforms documented in the case studies.',
+    attackable: 'Only the demonstration accepts test actions.',
+    recorded: 'Recorded demonstration',
+    replayNote: 'Playback is read-only. No tenant is provisioned for this visit.',
+    notAttackable: 'The case study documents this system. Its controls stay private.',
     signalLive: 'Live telemetry, rendered from its own events.',
-    signalDegraded:
-      'Its telemetry is unreachable right now, so this page is replaying a real recording and ' +
-      'saying so.',
-    signalNone:
-      'No live signal published. What may be shown from a system in daily clinical use is a ' +
-      'permissions question that has not been answered, so nothing is shown rather than ' +
-      'something estimated.',
+    signalDegraded: 'This view replays telemetry captured from the demonstration system.',
+    signalNone: 'No public telemetry.',
     limitationsHeading: 'Disclosed limitations',
     permissionsNote:
-      "Every status and limitation above is read from this site's own machine-readable " +
-      'profile, which is generated from the same content the case studies render. The two ' +
-      'cannot disagree, and a CI gate fails the build if they ever do.',
+      'Platform status and limitations come from the same profile as the case studies.',
     unavailable:
       'The machine-readable profile could not be read, so the estate is not shown. Three ' +
       'platforms rendered from memory would be exactly the divergence this page is built to ' +
@@ -274,9 +258,7 @@ export const COPY = {
      * blueprint §3.1 rules out. This says what is actually true and is
      * checkable against the case studies.
      */
-    subline:
-      'Three multi-tenant platforms, engineered and operated end to end. This one is a demo ' +
-      'you are invited to attack.',
+    subline: 'Explore the demonstration system and follow a request across its layers.',
     /*
      * The reference has NO demo label anywhere in frame. Rule 11 requires one,
      * so it takes the eyebrow slot above the hero — the most prominent place
@@ -304,7 +286,7 @@ export const COPY = {
       none: 'not provisioned',
     },
     trace: {
-      heading: 'Live request trace',
+      heading: 'Request trace',
       empty:
         'No request yet. This panel fills from a committed audit row, so it stays empty until ' +
         'something has actually happened.',
@@ -327,8 +309,8 @@ export const COPY = {
      * rather than the reference's marketing register.
      */
     claimLead: 'Four systems.',
-    claimEmphasis: 'Three of them',
-    claimTail: 'other people depend on.',
+    claimEmphasis: 'One shared',
+    claimTail: 'architecture view.',
     subline:
       'One stack, operated end to end by one engineer. Each one below discloses the thing it ' +
       'does worst, before you read anything else about it.',
@@ -336,7 +318,7 @@ export const COPY = {
     /** Rule 3's label. Deliberately blunt — a softened word softens the claim. */
     limitationLabel: 'Discloses: ',
     readRecord: 'Read the record',
-    enterDemo: 'This is the one you can attack',
+    enterDemo: 'Explore the demonstration',
     overviewTitle: 'Estate',
     overviewProduction: 'Production systems',
     overviewDemo: 'Demo planes',
@@ -449,10 +431,9 @@ export const COPY = {
     eyebrow: '06 / LIVE',
     claimLead: 'The control',
     claimEmphasis: 'room.',
-    claimTail: 'Nothing here is simulated.',
+    claimTail: 'Follow the event stream.',
     subline:
-      'Observe what is happening. One reading on this globe is genuinely yours: the round trip ' +
-      'measured from your own edge on this page load.',
+      'Each event carries its source. A replay shows recorded exchanges from the demonstration system.',
     note:
       'The other markers are places this work exists, not places it is measured. They are shown ' +
       'unlit because no reading was taken — a location is a fact, a latency is a measurement.',
@@ -661,15 +642,15 @@ export const COPY = {
     },
     /* --- S16: recorded by design, CI-verified, and three investigations --- */
     opening: {
-      headline: 'Recorded runs of a real multi-tenant system.',
-      lede:
-        'Five demonstrations replayed from exchanges the system really produced, and three ' +
-        'investigations of defects it really had. No control plane is running behind this ' +
-        'page, so nothing here is live, and nothing is attributed to you.',
-      provenance: ['Recorded from the real system', 'replay checks in CI', 'source'],
-      loaded: 'Recorded set loaded',
+      headline: 'Inside a multi-tenant system.',
+      lede: 'Replay five recorded demonstrations and investigate three past failures. The public control plane is retired. No tenant is created for you.',
+      provenance: ['Captured exchanges', 'replay checks in CI', 'source'],
+      loaded: 'Demo dataset',
+      drawnBy: 'Recorded responses from the demo service',
+      empty: 'Play a recording to inspect its audit entries.',
+      disclosure:
+        'Recorded demonstration using isolated demo data. No production system is connected.',
       captured: 'captured',
-      statusLine: 'Recorded set. Exchanges captured from real runs; none of them are yours.',
     },
     source: {
       repo: 'https://github.com/KishanThorat111/engineering-portfolio',

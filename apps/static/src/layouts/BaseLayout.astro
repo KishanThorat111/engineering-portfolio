@@ -7,7 +7,6 @@ import '../styles/motion.css';
 import SkipLink from '../components/SkipLink.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import Pointer from '../components/Pointer.astro';
 import JsonLd from '../components/JsonLd.astro';
 import { ogSlugFor } from '../lib/og-cards';
 import { personSchema } from '../lib/structured-data';
@@ -89,7 +88,7 @@ const ogImage = new URL(`/og/${ogSlugFor(Astro.url.pathname)}.png`, origin).href
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#0a0e15" />
+    <meta name="theme-color" content="#09131d" />
     {canonical && <link rel="canonical" href={canonicalHref} />}
     {
       /* The icon set, all rendered from favicon.svg by scripts/make-icons.mjs.
@@ -211,6 +210,5 @@ const ogImage = new URL(`/og/${ogSlugFor(Astro.url.pathname)}.png`, origin).href
       <slot />
     </main>
     <Footer />
-    <Pointer />
   </body>
 </html>

@@ -21,10 +21,11 @@ import { loadEstate, type EstateNode } from '../live/estate.ts';
 import { useWorld } from '../state/store.ts';
 
 function Node({ node, live }: { node: EstateNode; live: boolean }) {
+  const replay = node.attackable && !live;
   return (
     <article className={`estate-node ${node.attackable ? 'estate-node-demo' : ''}`}>
       <header>
-        <p className="estate-status">{node.statusLabel}</p>
+        <p className="estate-status">{replay ? COPY.estate.recorded : node.statusLabel}</p>
         <h3>
           {/* The three platforms link to their case studies on the static
               surface. The demo plane links to itself, because it IS the page. */}
@@ -34,8 +35,12 @@ function Node({ node, live }: { node: EstateNode; live: boolean }) {
 
       <p className="estate-summary">{node.summary}</p>
 
-      <p className={`estate-posture ${node.attackable ? 'is-open' : 'is-closed'}`}>
-        {node.attackable ? COPY.estate.attackable : COPY.estate.notAttackable}
+      <p className={`estate-posture ${node.attackable && live ? 'is-open' : 'is-closed'}`}>
+        {replay
+          ? COPY.estate.replayNote
+          : node.attackable
+            ? COPY.estate.attackable
+            : COPY.estate.notAttackable}
       </p>
 
       <p className="estate-signal">

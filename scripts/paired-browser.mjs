@@ -127,9 +127,25 @@ try {
   await text(phone, 'status', 'Desktop connected');
   await text(page, 'status', 'Operator connected');
   assert.ok(phone.url() === lan + '/pair/operator/');
+  for (const name of [
+    'Report a faulty ward light',
+    'Request urgent cleaning',
+    'Report a leaking tap',
+  ]) {
+    assert.ok(await phone.getByRole('button', { name, exact: true }).isEnabled(), name);
+  }
+  const announced = async (phase) => {
+    for (const device of [phone, page]) {
+      const live = device.getByRole('status').filter({ hasText: phase });
+      await live.waitFor({ state: 'visible' });
+      assert.match(await live.ariaSnapshot(), new RegExp(phase));
+    }
+  };
   await shot(phone, 'operator');
   assert.equal(await phone.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
-  console.log('Decoded 4K canvas. LAN phone connected. LAN root and session creation denied.');
+  console.log(
+    'Decoded 4K canvas. Emulated phone connected via LAN. LAN root and session creation denied.',
+  );
   // Allow the normal adaptive governor a full recovery window after
   // lossless screenshot capture and the launch of the second context.
   await page.waitForTimeout(11000);
@@ -137,15 +153,18 @@ try {
   await phone.locator('[data-action="light"]').tap();
   await text(page, 'phase', 'Reported');
   await text(phone, 'phase', 'Reported');
+  await announced('Reported');
   const ref = await page.locator('#pair-ref').innerText();
   assert.equal(await phone.locator('#pair-ref').innerText(), ref);
   await page.waitForTimeout(880);
   await page.locator('#pair-next').click();
   await text(phone, 'phase', 'Acknowledged');
+  await announced('Acknowledged');
   await page.waitForTimeout(930);
   await page.locator('#pair-next').click();
   await text(phone, 'phase', 'Resolved');
   await text(page, 'phase', 'Resolved');
+  await announced('Resolved');
   const fps = await motion;
   assert.ok(fps.drawFps > 0);
   console.log('Paired 4K ticket cycle', fps);

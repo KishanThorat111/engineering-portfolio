@@ -2,39 +2,13 @@
 /**
  * /systems — the register.
  *
- * WHY THIS IS NOT THREE CARDS ANY MORE
- *
- * It was three tiles in a grid: title, status, one-line problem, stack, link.
- * Which is to say the page that the homepage's primary button leads to said
- * almost nothing the homepage had not already said, in a shape a visitor has
- * seen on every portfolio they have ever opened. Three equal tiles also assert
- * that the three systems are equivalent, and they are not — one runs in a
- * hospital, one takes money, one has no users at all.
- *
- * Each system now gets a full register entry: its number, its real status, the
- * sentence that says why it is interesting, its own measured figures, and —
- * the part no card grid can carry — the limitation it discloses about itself.
- *
- * PUTTING THE LIMITATION ON THE INDEX IS THE POINT.
- *
- * Every one of these already had a limitations section in its case study,
- * because constitution rule 3 requires it. Burying it three clicks in and
- * leading with a tidy card is how most portfolios would handle that
- * requirement. Surfacing it on the index — before a visitor has committed to
- * reading anything — is the single most distinguishing thing this page can do,
- * and it costs nothing but nerve. The text is the content collection's own,
- * unedited.
- *
- * Blueprint §4.4 still governs scope: the three platforms that get full case
- * studies, and no compact side-project cards mixed in.
- *
- * IN THE HOME PAGE'S LANGUAGE (Oct 2026). Every word above still holds; the
- * entries are now panels of the inner pages' glass, each lit in the colour its
- * island has on the home page, with the story on the left and its dated
- * figures stacked on the right.
+ * Status, figures and the first disclosed limitation come directly from
+ * the same records as the case studies. Keep the full limitation visible
+ * before readers follow a link into a study.
  */
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { CHAPTERS } from '../../config/work';
 import PageHero from '../../components/PageHero.astro';
 import Button from '../../components/Button.astro';
 import PlateImage from '../../components/PlateImage.astro';
@@ -52,11 +26,10 @@ const ordinal = (index: number) => String(index + 1).padStart(2, '0');
   description="Compare a hospital platform in production, a QR menu service offline since December 2026 and an electrical maintenance platform still in pre-launch."
 >
   <PageHero index="01" label="Systems" art={{ plate: 'systems', focus: '60% 42%' }}>
-    <Fragment slot="title">Three platforms, one engineer, <em>no hand-offs</em></Fragment>
+    <Fragment slot="title">What I built <em>and how it runs.</em></Fragment>
     <p slot="lede">
-      I designed and built all three platforms. As of December 2026 the hospital system was in daily
-      use. The menu service was offline and the electrical platform had yet to launch. Each case
-      study explains a decision and its limits.
+      I designed and built all three platforms. In December 2026 the hospital system was in daily
+      use, the menu service was offline and the electrical platform was still pre-launch.
     </p>
     <ul class="jump">
       {
@@ -67,7 +40,7 @@ const ordinal = (index: number) => String(index + 1).padStart(2, '0');
               style={`--hue: ${SYSTEM_HUE[system.id] ?? 'var(--hue-blue)'}`}
             >
               <span class="jump-no">{ordinal(index)}</span>
-              {system.data.title}
+              {CHAPTERS[system.id] ?? system.data.title}
             </a>
           </li>
         ))
@@ -141,7 +114,7 @@ const ordinal = (index: number) => String(index + 1).padStart(2, '0');
                   </ul>
 
                   <p class="entry-go">
-                    <Button href={`/systems/${system.id}`}>
+                    <Button href={`/systems/${system.id}/`}>
                       Read the case study <span aria-hidden="true">→</span>
                     </Button>
                   </p>
@@ -173,36 +146,22 @@ const ordinal = (index: number) => String(index + 1).padStart(2, '0');
   .jump {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-3);
-    margin: 0;
-    padding: 0;
+    gap: 0 1.25rem;
     list-style: none;
+    padding: 0;
   }
-
   .jump a {
     display: inline-flex;
     align-items: center;
-    gap: var(--space-3);
-    min-height: 2.5rem;
-    padding: 0.5rem 1rem;
-    border: var(--border-width) solid var(--glass-edge-strong);
-    border-radius: 999px;
-    background: var(--glass-bg);
-    font-size: var(--text-sm);
-    color: var(--text);
-    transition: border-color var(--duration-micro) var(--ease-out);
+    gap: 0.65em;
+    min-height: 44px;
+    font-weight: 530;
+    font-size: 0.94rem;
+    background: none;
   }
-
-  /* A pill is identified by its outline, so it takes no link underline. */
-  .jump a,
   .jump a:hover {
-    background-image: none;
+    color: var(--copper);
   }
-
-  .jump a:hover {
-    border-color: var(--hue);
-  }
-
   .jump-no {
     font-family: var(--font-mono);
     font-size: var(--text-xs);
@@ -213,7 +172,7 @@ const ordinal = (index: number) => String(index + 1).padStart(2, '0');
     display: flex;
     flex-direction: column;
     gap: var(--space-8);
-    padding-block: var(--space-12) var(--space-24);
+    padding-block: 0 var(--space-24);
   }
 
   .entry {
@@ -232,55 +191,13 @@ const ordinal = (index: number) => String(index + 1).padStart(2, '0');
     --tone: var(--text-faint);
   }
 
-  /*
-   * ONE PANEL PER SYSTEM, LIT IN ITS OWN COLOUR.
-   *
-   * Each system keeps the hue its island has on the home page as a soft light
-   * in the panel's corner, along its top edge and on its number — the same
-   * three systems, recognisably, from the front page to this one. The hue is
-   * identity, not state: the status pill carries the state.
-   */
   .entry-card {
-    position: relative;
-    isolation: isolate;
-    overflow: hidden;
     display: grid;
     grid-template-areas: 'art' 'main' 'metrics';
-    gap: var(--space-8);
-    padding: var(--space-8) var(--space-6);
-    background: var(--glass-bg);
-    border: var(--border-width) solid var(--glass-edge);
-    border-radius: var(--radius-xl);
+    gap: 2rem;
+    padding-block: 2.8rem;
+    border-top: 1px solid var(--border-strong);
   }
-
-  .entry-card::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background: radial-gradient(
-      60% 55% at 0% 0%,
-      color-mix(in srgb, var(--hue) 11%, transparent),
-      transparent 70%
-    );
-  }
-
-  .entry-card::after {
-    content: '';
-    position: absolute;
-    inset-inline: 0;
-    inset-block-start: 0;
-    height: 2px;
-    background: linear-gradient(90deg, var(--hue), transparent 60%);
-    opacity: 0.8;
-  }
-
-  @media (min-width: 768px) {
-    .entry-card {
-      padding: var(--space-12);
-    }
-  }
-
   @media (min-width: 1000px) {
     .entry-card {
       grid-template-columns: minmax(0, 1.35fr) minmax(18rem, 0.65fr);
@@ -295,19 +212,10 @@ const ordinal = (index: number) => String(index + 1).padStart(2, '0');
     grid-area: main;
   }
 
-  /*
-   * THE ISLAND. The system's building from the home page's frame, framed and
-   * lit in its own colour, so the three systems are recognisable by sight
-   * from `/` to here. Decoration: the title beside it names the system.
-   */
   .entry-card :global(.entry-art) {
     grid-area: art;
     aspect-ratio: 4 / 3;
-    border: var(--border-width) solid color-mix(in srgb, var(--hue) 35%, transparent);
-    border-radius: var(--radius-lg);
-    box-shadow:
-      0 0 0 1px rgb(255 255 255 / 0.03),
-      0 30px 70px -40px color-mix(in srgb, var(--hue) 70%, transparent);
+    border: 1px solid var(--border);
   }
 
   .entry-card :global(.entry-art)::after {
@@ -345,7 +253,7 @@ const ordinal = (index: number) => String(index + 1).padStart(2, '0');
     gap: var(--space-2);
     padding: 0.35rem 0.75rem;
     border: var(--border-width) solid var(--glass-edge-strong);
-    border-radius: 999px;
+    border-radius: var(--radius-lg);
     font-family: var(--font-mono);
     font-size: var(--text-xs);
     letter-spacing: 0.1em;
@@ -353,6 +261,7 @@ const ordinal = (index: number) => String(index + 1).padStart(2, '0');
   }
 
   .entry-dot {
+    flex: none;
     width: 0.45rem;
     height: 0.45rem;
     border-radius: 50%;
@@ -429,7 +338,7 @@ const ordinal = (index: number) => String(index + 1).padStart(2, '0');
     margin-block-start: var(--space-8);
   }
 
-  /* Figures stacked beside the story: number first, its date, then what it is. */
+  /* Keep the qualifier next to each figure, even on the narrow layout. */
   .entry-metrics {
     grid-area: metrics;
     display: grid;
@@ -447,14 +356,12 @@ const ordinal = (index: number) => String(index + 1).padStart(2, '0');
     display: flex;
     flex-direction: column-reverse;
     justify-content: flex-end;
-    padding: var(--space-6);
-    background: rgb(5 7 12 / 0.55);
-    border: var(--border-width) solid var(--glass-edge);
-    border-radius: var(--radius-lg);
+    padding-top: 1rem;
+    border-top: 1px solid var(--border-strong);
   }
 
   .entry-metrics dt {
-    margin-block-start: var(--space-3);
+    margin-block-start: 0.5rem;
     color: var(--text-muted);
     font-size: var(--text-sm);
     line-height: 1.5;
@@ -466,12 +373,13 @@ const ordinal = (index: number) => String(index + 1).padStart(2, '0');
 
   .figure {
     display: block;
-    font-family: var(--font-mono);
+    font-family: var(--font-sans);
+    font-weight: 530;
     font-size: var(--text-metric);
     font-variant-numeric: tabular-nums;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.045em;
     line-height: 1;
-    color: var(--text);
+    color: var(--copper);
   }
 
   .when {
@@ -480,5 +388,25 @@ const ordinal = (index: number) => String(index + 1).padStart(2, '0');
     font-family: var(--font-mono);
     font-size: var(--text-xs);
     color: var(--text-muted);
+  }
+  @media (min-width: 1000px) {
+    .entry-metrics div {
+      display: grid;
+      grid-template-columns: minmax(0, 0.95fr) minmax(0, 1fr);
+      gap: 1rem;
+    }
+    .entry-metrics dd {
+      grid-area: 1 / 1;
+    }
+    .entry-metrics dt {
+      grid-area: 1 / 2;
+      margin: 0;
+    }
+    .figure {
+      font-size: 1.65rem;
+    }
+    .when {
+      line-height: 1.45;
+    }
   }
 </style>

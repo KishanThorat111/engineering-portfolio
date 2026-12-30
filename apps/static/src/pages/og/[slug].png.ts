@@ -34,12 +34,12 @@ const regular = readFileSync(join(fontDir, 'inter-latin-400-normal.woff'));
 const semibold = readFileSync(join(fontDir, 'inter-latin-600-normal.woff'));
 
 /* Token palette — blueprint §5. The card is the site, at 1200×630. */
-const BG = '#0B0E14';
-const RAISED = '#12161F';
-const BORDER = '#232936';
-const TEXT = '#E8EAF0';
-const MUTED = '#9AA3B2';
-const ACCENT = '#4C86FF';
+const BG = '#09131D';
+const RAISED = '#101F2B';
+const BORDER = '#41515C';
+const TEXT = '#FBF7F0';
+const MUTED = '#C1CBD1';
+const ACCENT = '#F2BD92';
 
 function card(entry: OgCard) {
   return {

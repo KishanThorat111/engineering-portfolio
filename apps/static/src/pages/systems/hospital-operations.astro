@@ -8,43 +8,60 @@
  * more files shaped exactly like this one.
  */
 import { getEntry } from 'astro:content';
+import ProductGallery from '../../components/ProductGallery.astro';
 import CaseStudyLayout from '../../layouts/CaseStudyLayout.astro';
 import HospitalArchitecture from '../../components/diagrams/HospitalArchitecture.astro';
 
 const entry = await getEntry('systems', 'hospital-operations');
 if (!entry) throw new Error('Missing content entry: systems/hospital-operations');
 
-/**
- * Gallery assets this case study still needs (blueprint §4.1 asset list), with
- * the sanitisation each one requires (§8.3).
- *
- * These become HTML comments in the built page, where `scripts/copy-check.mjs`
- * reports them on every run and Phase 8 treats any survivor as a launch
- * blocker. They are injected with `set:html` rather than written as literal
- * comments in the template because a Fragment whose only children are comments
- * renders as empty — Astro treats it as having no content, so the markers
- * would silently never reach the output.
- *
- * The page is complete without these images by design. When they arrive, add a
- * `gallery` slot of <Figure demoTenant> elements and the gallery section
- * renders itself. Do not ship empty frames waiting to be filled.
- */
-const SANITISATION =
-  'Demo or staging tenant only. No real staff, patient, or guest names; no real hospital ' +
-  'name or logo in frame; no photographs of actual people; browser chrome cropped or a clean ' +
-  'profile with no bookmarks, extensions, or console visible.';
-
-const PENDING_GALLERY = [
-  'Screenshot 1 of 5 — the QR scan and cleaning submission flow, mobile 390x844, showing the location resolved from the scan and the photo-capture step.',
-  'Screenshot 2 of 5 — the supervisor dashboard, desktop 1440x900, showing the day rounds and their status.',
-  'Screenshot 3 of 5 — a maintenance ticket through its lifecycle, desktop 1440x900, ideally a publicly reported fault at the point of resolution. No guest contact details in frame.',
-  'Screenshot 4 of 5 — a NABH compliance report exported to PDF and captured as an image. Redact every figure identifying the institution. If redaction leaves it unreadable, omit it rather than ship a censored-looking page.',
-  'Screenshot 5 of 5 — the self-service attendance kiosk, mobile 390x844, at the point of capture. Demo worker record; no real selfie of a real person.',
+const captures = [
+  {
+    id: 'clean',
+    width: 390,
+    height: 844,
+    title: 'From scan to cleaning record',
+    alt: 'Ward 101 cleaning form with the afternoon round, an evidence photo input and a selected demo worker',
+    caption:
+      'The scan identifies the room. After floor check-in, the supervisor can add photos and select the workers present.',
+  },
+  {
+    id: 'dashboard',
+    width: 1440,
+    height: 900,
+    title: 'Rounds at a glance',
+    alt: 'Morning and afternoon progress bars above supervisor assignments and a colour-coded room list',
+    caption:
+      'The operations dashboard shows which rooms still need a visit and who is assigned to the floor.',
+  },
+  {
+    id: 'ticket',
+    width: 1440,
+    height: 900,
+    title: 'A reported fault, resolved',
+    alt: 'Anonymous QR ticket for a leaking tap with a resolution note, timestamp and sample proof image',
+    caption:
+      'The repair note and proof image stay with the original report. The guest left no contact details.',
+  },
+  {
+    id: 'report',
+    width: 1132,
+    height: 1600,
+    title: 'From rounds to a report',
+    alt: 'First page of an exported NABH compliance report for Demo City Hospital showing the reporting period and round totals',
+    caption:
+      'The application generated this PDF from synthetic rounds. The sample score says nothing about hospital accreditation or actual performance.',
+  },
+  {
+    id: 'kiosk',
+    width: 390,
+    height: 844,
+    title: 'Attendance at the kiosk',
+    alt: 'Attendance kiosk showing a selected demo worker, a day shift and colour bars in the camera preview',
+    caption:
+      'A worker chooses their name before taking a photo. This capture uses a camera test pattern to protect privacy.',
+  },
 ];
-
-const ownerInputMarkers = PENDING_GALLERY.map(
-  (asset) => `<!-- OWNER-INPUT: ${asset} ${SANITISATION} -->`,
-).join('\n');
 ---
 
 <CaseStudyLayout entry={entry}>
@@ -188,7 +205,7 @@ const ownerInputMarkers = PENDING_GALLERY.map(
     </p>
   </Fragment>
 
-  <Fragment slot="owner-input" set:html={ownerInputMarkers} />
+  <ProductGallery slot="gallery" folder="clinical" captures={captures} />
 </CaseStudyLayout>
 
 <style>

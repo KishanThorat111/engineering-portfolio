@@ -123,7 +123,7 @@ function register(model: Group) {
   }
 }
 
-export function mount() {
+export function mount(onSettled: (ready: boolean) => void) {
   const canvas = document.querySelector<HTMLCanvasElement>('#world')!;
   const control = document.querySelector<HTMLButtonElement>('#inspect')!;
   const pairing = document.querySelector<HTMLDetailsElement>('#pairing-preview')!;
@@ -155,6 +155,7 @@ export function mount() {
     control.disabled = true;
     delete document.documentElement.dataset.scene;
     canvas.style.visibility = 'visible';
+    onSettled(false);
   }
   const context = canvas.getContext('webgl2', {
     alpha: false,
@@ -165,7 +166,7 @@ export function mount() {
     fallback();
     return;
   }
-  boot(canvas, control, context, fallback).catch((error) => {
+  boot(canvas, control, context, fallback, onSettled).catch((error) => {
     console.error(error);
     fallback();
   });
@@ -176,6 +177,7 @@ async function boot(
   control: HTMLButtonElement,
   context: WebGL2RenderingContext,
   fallback: () => void,
+  onSettled: (ready: boolean) => void,
 ) {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const settings = createStore(() => ({ x: 0, y: 0, open: 0 }));
@@ -701,6 +703,7 @@ async function boot(
         control.disabled = false;
         canvas.style.cursor = reduced.matches ? 'default' : 'grab';
         performance.mark('hero-ready');
+        onSettled(true);
         requestAnimationFrame(() => {
           if (!dead) void stream();
         });

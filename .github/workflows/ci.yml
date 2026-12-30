@@ -11,12 +11,12 @@
 # workspace builds into, so they keep covering the whole deployed surface as
 # surfaces are added rather than needing one copy per workspace.
 #
-# Lighthouse runs warn-only until Phase 8 hardening flips it to enforcing.
+# Run the same enforcing gates on the redesign branch before a direct Worker release.
 name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, feat/astra-redesign]
   pull_request:
 
 jobs:
