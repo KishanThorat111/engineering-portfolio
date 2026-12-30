@@ -126,6 +126,9 @@ export function inspection({ signal, trigger, jump, close, wake }: Options) {
       enter(index, armed);
       armed = false;
     } else {
+      if (location.hash === '#inspection') {
+        history.replaceState(history.state, '', location.pathname + location.search);
+      }
       if (panel.contains(document.activeElement)) trigger.focus({ preventScroll: true });
       enter(-1);
       delete root.dataset.layer;

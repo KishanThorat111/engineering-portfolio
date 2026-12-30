@@ -166,10 +166,9 @@ const STATION_PAGES = [
  *
  * The working drawing is the public /live/, and each of its five sheets is a
  * real page (/live/limits/ and so on) carrying the drawing's own title. The
- * ten-station world is preserved at /live/archive/, and every page it could
- * address — its nine narrative stations and its five demonstration routes —
- * is emitted under that prefix from ITS shell, so the archive stays a working
- * site rather than a folder of files. The old narrative URLs (/live/systems/
+ * ten-station world is preserved at /live/archive/. Its five demonstration
+ * URLs use the matching recording because the archived tour cannot select a
+ * demo without a tenant. The old narrative URLs (/live/systems/
  * and the rest) are redirected to /live/ by dist/_redirects.
  */
 const SHEET_PAGES = [
@@ -259,12 +258,14 @@ function emitStationPages() {
         );
       }
       for (const station of STATION_PAGES) {
+        const recording = SHEET_PAGES.find((sheet) => sheet.path === station.path);
         writePage(
-          resolve(outDir, 'archive', 'index.html'),
+          resolve(outDir, recording ? '' : 'archive', 'index.html'),
           resolve(outDir, 'archive', station.path),
-          `${station.title} — archive`,
-          'Archived presentation with recorded demonstration data. ' + station.title + '.',
-          `/live/archive/${station.path}/`,
+          `${recording?.title ?? station.title} — archive`,
+          recording?.description ??
+            'Archived presentation with recorded demonstration data. ' + station.title + '.',
+          recording ? `/live/${recording.path}/` : `/live/archive/${station.path}/`,
         );
       }
     },

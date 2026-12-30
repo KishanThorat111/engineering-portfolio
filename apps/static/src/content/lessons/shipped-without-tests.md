@@ -19,7 +19,7 @@ ruleChanged: >-
   browser tests. As of Dec 2026, the platform was still pre-launch.
 crossLink:
   label: 'See the readiness programme that came out of it'
-  href: '/systems/electrical-platform'
+  href: '/systems/electrical-platform/#operations'
 source:
   document: 'KB:WTMS'
   ref: '§14 and §15, July baseline. CV, KLE contract and electrical audit, Oct–Dec 2026'

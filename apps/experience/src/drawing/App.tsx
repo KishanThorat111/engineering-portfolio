@@ -14,7 +14,7 @@
  * recorded from real runs. Nothing here manufactures a tenant to keep a sheet
  * usable.
  */
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { COPY } from '../content/copy.ts';
 import * as api from '../live/api.ts';
@@ -42,10 +42,16 @@ const isIncident = (id: SheetId): id is IncidentId => (SET_B as readonly string[
 const sheetTitle = (id: SheetId) => (isIncident(id) ? D.incidents[id] : D.sheets[id]);
 
 const sheetFromPath = (pathname = location.pathname): SheetId => {
-  const slug = /\/live\/([a-z0-9-]+)\/?$/.exec(pathname)?.[1];
+  const slug = /\/live\/(?:archive\/)?([a-z0-9-]+)\/?$/.exec(pathname)?.[1];
   return (SHEETS as readonly string[]).includes(slug ?? '') ? (slug as SheetId) : 'isolation';
 };
-const pathFor = (id: SheetId) => (id === 'isolation' ? '/live/' : `/live/${id}/`);
+const pathFor = (id: SheetId) => `/live/${id}/`;
+
+function focusSheet() {
+  const frame = document.getElementById('sheet');
+  frame?.focus({ preventScroll: true });
+  frame?.scrollIntoView({ block: 'start', behavior: 'instant' });
+}
 
 function liveUrl(key: string): string {
   const runtime = (globalThis as { __LIVE_URL__?: string }).__LIVE_URL__;
@@ -78,6 +84,16 @@ export function App() {
   const sourceRef = useRef<LiveSocketSource | null>(null);
 
   /* --- sheets are real URLs ------------------------------------------- */
+  // The catalogue has its own introduction. A specific recording or
+  // investigation should open at its controls, even on a short phone screen.
+  useLayoutEffect(() => {
+    if (
+      location.pathname.replace('/live/archive/', '/live/') === pathFor(sheetFromPath()) ||
+      location.hash === '#sheet'
+    ) {
+      focusSheet();
+    }
+  }, []);
   useEffect(() => {
     const apply = () => setSheet(sheetFromPath());
     addEventListener('popstate', apply);
@@ -295,7 +311,7 @@ export function App() {
                       if (e.metaKey || e.ctrlKey || e.shiftKey) return;
                       e.preventDefault();
                       go(id);
-                      document.getElementById('sheet')?.focus();
+                      focusSheet();
                     }}
                   >
                     <span className="sheets__no">{sheetTitle(id).number}</span>
@@ -354,7 +370,7 @@ export function App() {
                 onClick={(e) => {
                   e.preventDefault();
                   go(next);
-                  document.getElementById('sheet')?.focus();
+                  focusSheet();
                 }}
               >
                 {D.sheet} {sheetTitle(next).number} — {sheetTitle(next).name} →

@@ -53,13 +53,13 @@ export type Drawer = {
  * a count of files in this repository as of 22 Aug 2026.
  */
 export const DRAWERS: Drawer[] = [
-  { id: 'architecture', index: '01', label: 'ARCHITECTURE', count: 3, href: '/systems' },
-  { id: 'decisions', index: '02', label: 'DECISIONS', count: 12, href: '/engineering' },
-  { id: 'evidence', index: '03', label: 'EVIDENCE', count: 5, href: '/engineering' },
+  { id: 'architecture', index: '01', label: 'ARCHITECTURE', count: 3, href: '/systems/' },
+  { id: 'decisions', index: '02', label: 'DECISIONS', count: 12, href: '/engineering/#decisions' },
+  { id: 'evidence', index: '03', label: 'EVIDENCE', count: 5, href: '/engineering/#principles' },
   { id: 'tests', index: '04', label: 'TESTS', count: 14, href: null },
   { id: 'migrations', index: '05', label: 'MIGRATIONS', count: 4, href: null },
   { id: 'operations', index: '06', label: 'OPERATIONS', count: 21, href: null },
-  { id: 'lessons', index: '07', label: 'LESSONS', count: 2, href: '/engineering' },
+  { id: 'lessons', index: '07', label: 'LESSONS', count: 2, href: '/engineering/#lessons' },
 ];
 
 export type ProofSceneProps = {

@@ -156,6 +156,21 @@ const ordinal = (i: number) => String(i + 1).padStart(2, '0');
     }
   </div>
 </section>
+<noscript>
+  <section class="layer-guide" aria-label="Clinical model">
+    <h2>Clinical Operations</h2>
+    <ol>
+      {
+        layers.map(({ name, impact }) => (
+          <li>
+            <strong>{name}</strong> {impact}
+          </li>
+        ))
+      }
+    </ol>
+    <a href="/systems/hospital-operations/#architecture">Read the architecture →</a>
+  </section>
+</noscript>
 <div id="anchors" aria-hidden="true">
   {
     layers.map((_, i) => (

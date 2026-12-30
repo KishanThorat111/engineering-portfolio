@@ -16,8 +16,13 @@
 
 html {
   color-scheme: dark;
-  scroll-behavior: smooth;
   scroll-padding-top: 1.6rem;
+}
+/* A cross-page link lands at its section before any in-page scroll animation. */
+@media (prefers-reduced-motion: no-preference) {
+  html:has(a[href^='#']:focus) {
+    scroll-behavior: smooth;
+  }
 }
 
 body {

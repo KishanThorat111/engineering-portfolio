@@ -45,6 +45,7 @@ const ordinal = (index: number) => String(index + 1).padStart(2, '0');
           </li>
         ))
       }
+      <li><a href="#limitations">Compare limitations ↓</a></li>
     </ul>
   </PageHero>
 
@@ -139,9 +140,80 @@ const ordinal = (index: number) => String(index + 1).padStart(2, '0');
       })
     }
   </div>
+  <section class="container comparison" id="limitations" aria-labelledby="limits-title">
+    <h2 id="limits-title">Platform limitations</h2>
+    <ul>
+      {
+        systems.map(({ id, data }) => (
+          <li>
+            <div>
+              <h3>{CHAPTERS[id] ?? data.title}</h3>
+              <span>
+                {STATUS_LABELS[data.status].label} · {data.statusDetail}
+              </span>
+            </div>
+            <p>{(data.limitations[1] ?? data.limitations[0]).limitation}</p>
+            <a
+              href={`/systems/${id}/#limitations`}
+              aria-label={`All limitations for ${CHAPTERS[id] ?? data.title}`}
+            >
+              All limitations <span aria-hidden="true">→</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
 </BaseLayout>
 
 <style>
+  .comparison {
+    padding-bottom: var(--space-16);
+  }
+  .comparison h2 {
+    font-size: clamp(2rem, 4vw, 4rem);
+    letter-spacing: -0.05em;
+    line-height: 1.08;
+  }
+  .comparison ul {
+    list-style: none;
+    margin: var(--space-6) 0 0;
+    padding: 0;
+  }
+  .comparison li {
+    border-top: 1px solid var(--border);
+    display: grid;
+    gap: var(--space-3);
+    padding-block: var(--space-6);
+    align-items: start;
+  }
+  .comparison h3 {
+    margin: 0 0 var(--space-2);
+    font-size: 1.25rem;
+    letter-spacing: -0.03em;
+  }
+  .comparison div span {
+    color: var(--copper);
+    font: 500 0.8125rem/1.5 var(--font-mono);
+  }
+  .comparison p {
+    color: var(--text-muted);
+    max-width: 60ch;
+    margin: 0;
+  }
+  .comparison a {
+    justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 44px;
+  }
+  @media (min-width: 860px) {
+    .comparison li {
+      grid-template-columns: 1fr 2.1fr auto;
+      gap: var(--space-8);
+    }
+  }
   /* A quick index under the opening: the three systems, by number and colour. */
   .jump {
     display: flex;

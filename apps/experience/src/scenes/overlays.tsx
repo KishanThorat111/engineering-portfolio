@@ -355,7 +355,7 @@ export function ThinkOverlay({ source, activeStation, onStation }: Base) {
             <li>I documented a compliance behaviour before automating it.</li>
           </ul>
           <p className="station__note station__note--tight">{T.wrongNote}</p>
-          <a className="station__link" href="/engineering">
+          <a className="station__link" href="/engineering/#lessons">
             Read both
           </a>
         </section>

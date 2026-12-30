@@ -39,12 +39,13 @@ const study = {
     })),
   },
 };
+const modelPath = '/#inspection';
 const notes = [
-  { label: 'Inspect the clinical model', href: '/' },
-  { label: 'Compare platform limitations', href: '/systems/' },
+  { label: 'Inspect the clinical model', href: modelPath },
+  { label: 'Compare platform limitations', href: '/systems/#limitations' },
   { label: 'Inside the hospital API', href: '/systems/hospital-operations/#architecture' },
   { label: 'Workflows on self-hosted n8n', href: '/experience/#role-vedha-it-solutions' },
-  { label: 'Decisions and mistakes', href: '/engineering/' },
+  { label: 'Decisions and mistakes', href: '/engineering/#decisions' },
 ];
 // Keep the ten illustrations attached to their own numbered entries.
 // The index is also the keyboard and no-script route to the recordings.
@@ -138,7 +139,7 @@ const arrow = 'M5 19 19 5M6 5h13v13';
           </div>
           <a
             class="section-model"
-            href="/"
+            href={modelPath}
             aria-label="Inspect model · Clinical Operations · Local interaction"
           >
             <img
@@ -230,7 +231,9 @@ const arrow = 'M5 19 19 5M6 5h13v13';
                         The billing scheduler ran inside the process. A second replica would have
                         run the same jobs again.
                       </p>
-                      <a href={path + '#decisions'}>Read the activation decision ↗</a>
+                      <a href={path + '#decision-menu-dual-path-activation'}>
+                        Read the activation decision ↗
+                      </a>
                     </details>
                   </>
                 )}
@@ -256,7 +259,9 @@ const arrow = 'M5 19 19 5M6 5h13v13';
                         meant losing access to image storage could take the backup path down with
                         it.
                       </p>
-                      <a href={path + '#decisions'}>Read the storage decision ↗</a>
+                      <a href={path + '#decision-eles-offsite-backups'}>
+                        Read the storage decision ↗
+                      </a>
                     </details>
                   </>
                 )}
@@ -296,7 +301,9 @@ const arrow = 'M5 19 19 5M6 5h13v13';
                 {g ? (
                   <>
                     {WORK.replay}{' '}
-                    <a href={SITE.repo + '/actions/workflows/ci.yml'}>See the CI replay checks ↗</a>
+                    <a href={SITE.repo + '/actions/workflows/ci.yml'}>
+                      Verification history on GitHub ↗
+                    </a>
                   </>
                 ) : (
                   'Inspect the model, follow an implementation or read the decisions behind the work.'

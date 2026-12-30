@@ -6,7 +6,7 @@ export const WORK = {
     'Engineering case studies by Kishan Thorat. Follow a hospital dashboard memory fix, duplicate payment handling and a pre-launch maintenance platform.',
   catalogue: '/work/#recordings',
   replay:
-    'These five recordings show how a separate system handled demo requests. The public control plane is retired.',
+    'These five recordings show a demo API in action. The public control plane is retired. Automated tests replay the requests and compare the results with each recording.',
   disclosure:
     'The demonstration plane is physically separate from the production systems. It is a DEMO and must not be reported as one of those systems.',
 } as const;

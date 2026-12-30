@@ -11,6 +11,29 @@
 [hidden] {
   display: none !important;
 }
+.layer-guide {
+  display: none;
+}
+.breakwater:has(#inspection:target) .layer-guide {
+  display: block;
+  position: absolute;
+  left: var(--pad);
+  width: min(89vw, 38rem);
+  top: 16%;
+  max-height: 66%;
+  overflow: auto;
+  padding: 1.5rem;
+  background: #09141df2;
+}
+.breakwater:has(#inspection:target ~ noscript .layer-guide) .intro {
+  visibility: hidden;
+}
+.layer-guide li {
+  margin-bottom: 0.85rem;
+}
+.layer-guide a {
+  color: var(--gold);
+}
 /* The document scrolls beneath a single full-viewport lens. Focusing a
    moving marker must never recenter the native scroll track. */
 html[data-scene] .breakwater {

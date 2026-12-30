@@ -644,7 +644,7 @@ export const COPY = {
     opening: {
       headline: 'Inside a multi-tenant system.',
       lede: 'Replay five recorded demonstrations and investigate three past failures. The public control plane is retired. No tenant is created for you.',
-      provenance: ['Captured exchanges', 'replay checks in CI', 'source'],
+      provenance: ['Captured exchanges', 'verification history on GitHub', 'source'],
       loaded: 'Demo dataset',
       drawnBy: 'Recorded responses from the demo service',
       empty: 'Play a recording to inspect its audit entries.',

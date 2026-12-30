@@ -8,7 +8,8 @@ export function startScene() {
   const listeners = new AbortController();
   const options = { signal: listeners.signal, passive: true };
   let starting = false;
-  let requested = false;
+  let requested = location.hash === '#inspection';
+  if (requested) control.setAttribute('aria-busy', 'true');
   function settled(ready: boolean) {
     listeners.abort();
     control.removeAttribute('aria-busy');
@@ -16,7 +17,7 @@ export function startScene() {
       requested = false;
       const target = ready ? control : document.querySelector<HTMLButtonElement>('#read-layers')!;
       target.focus({ preventScroll: true });
-      target.click();
+      if (!root.hasAttribute('data-inspecting')) target.click();
     }
   }
   async function begin() {
@@ -33,7 +34,7 @@ export function startScene() {
       const link = document.querySelector<HTMLButtonElement>('#read-layers')!;
       link.textContent = 'Read case study';
       link.addEventListener('click', () => location.assign('/systems/hospital-operations/'));
-      if (requested) link.focus();
+      if (requested) location.replace('/systems/hospital-operations/#architecture');
     }
   }
   if (!preview) {
@@ -63,5 +64,5 @@ export function startScene() {
   window.addEventListener('keydown', begin, options);
   window.addEventListener('scroll', begin, options);
   window.addEventListener('orientationchange', begin, options);
-  if (scrollY) void begin();
+  if (scrollY || requested) void begin();
 }

@@ -288,6 +288,70 @@ try {
 
   // The WebGL home and static catalogue replaced the old station counters.
   // Inspect both entry points, including the rendered count and CI source.
+  console.log('live-verify: Work links reach their promised state on a phone');
+  {
+    const { p, context, errors } = await page(
+      { width: 390, height: 844 },
+      { hasTouch: true, isMobile: true },
+    );
+    p.setDefaultTimeout(12000);
+    const openFromWork = async (selector, destination) => {
+      await p.goto(BASE + '/work/');
+      const link = p.locator(selector);
+      if (selector.includes('details'))
+        await p.locator(selector.replace('details a', 'summary')).tap();
+      check((await link.getAttribute('href')) === destination, selector + ' → ' + destination);
+      await link.tap();
+      await p.waitForURL(BASE + destination);
+    };
+    for (const selector of ['.section-model', '#notes li:first-child a']) {
+      await openFromWork(selector, '/#inspection');
+      await p.locator('#inspection .assembly-row').first().waitFor();
+      check(
+        (await p.locator('.assembly-row:visible').count()) === 5,
+        'model opens all five layers',
+      );
+      await p.goBack();
+      check(p.url() === BASE + '/work/', 'Back returns to Work');
+    }
+    for (const [selector, destination] of [
+      ['#notes li:nth-child(2) a', '/systems/#limitations'],
+      ['#notes li:nth-child(3) a', '/systems/hospital-operations/#architecture'],
+      ['#notes li:nth-child(4) a', '/experience/#role-vedha-it-solutions'],
+      ['#notes li:nth-child(5) a', '/engineering/#decisions'],
+      ['#hospital-operations details a', '/experience/#role-kle-belagavi'],
+      ['#menu-platform details a', '/systems/menu-platform/#decision-menu-dual-path-activation'],
+      [
+        '#electrical-platform details a',
+        '/systems/electrical-platform/#decision-eles-offsite-backups',
+      ],
+    ]) {
+      await openFromWork(selector, destination);
+      await p.locator(':target').waitFor();
+      await p.waitForFunction(() => {
+        const top = document.querySelector(':target').getBoundingClientRect().top;
+        return top >= -1 && top < innerHeight / 3;
+      });
+      if (destination === '/systems/#limitations') {
+        check(
+          (await p.locator(':target a[href$="/#limitations"]').count()) === 3,
+          'all three limitations have sources',
+        );
+      }
+    }
+    for (const [i, id] of ['isolation', 'ai', 'payments', 'fraud', 'limits'].entries()) {
+      const path = '/live/' + id + '/';
+      await openFromWork('#recordings li:nth-child(' + (i + 1) + ') a', path);
+      await recordedReady(p);
+      const current = p.locator('.sheets a[aria-current="page"]');
+      check((await current.getAttribute('href')) === path, 'selected recording matches ' + path);
+      const title = await p.locator('#sheet-title').boundingBox();
+      check(title && title.y >= 0 && title.y < 422, 'recording opens at its own heading');
+    }
+    check(errors.length === 0, 'Work navigation has no page errors (' + errors.join(' | ') + ')');
+    await context.close();
+  }
+
   console.log('live-verify: public recording disclosures');
   for (const path of ['/', '/work/']) {
     const { p, api, errors, context } = await page({ width: 1440, height: 900 });
@@ -367,6 +431,17 @@ try {
     );
     check(archive?.status() === 200, '/live/archive/ serves');
     check((await p.locator('#root *').count()) > 0, '/live/archive/ mounts the preserved world');
+    for (const id of ['isolation', 'payments', 'fraud', 'ai', 'limits']) {
+      const path = '/live/archive/' + id + '/';
+      await p.goto(BASE + path);
+      await recordedReady(p);
+      check(
+        new URL(p.url()).pathname === path &&
+          (await p.locator('.sheets a[aria-current="page"]').getAttribute('href')) ===
+            '/live/' + id + '/',
+        path + ' opens its own recording',
+      );
+    }
     const alias = await p.goto(`${BASE}/live/duplicates/`, { waitUntil: 'load' });
     check(
       new URL(p.url()).pathname === '/live/fraud/' && alias?.status() === 200,

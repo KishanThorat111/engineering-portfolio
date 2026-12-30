@@ -24,14 +24,26 @@ function htmlFiles(dir) {
   return out;
 }
 
+// A valid page can still be a broken destination. Check the actual anchor
+// in the built document, including links that stay on the current page.
+const anchors = new Map();
 function targetExists(urlPath, fromFile) {
   const clean = decodeURIComponent(urlPath.split(/[?#]/)[0]);
-  if (clean === '') return true; // pure fragment/query — same page
   const base = clean.startsWith('/') ? join(DIST, clean) : join(dirname(fromFile), clean);
-  const candidates = clean.endsWith('/')
-    ? [join(base, 'index.html')]
-    : [base, `${base}.html`, join(base, 'index.html')];
-  return candidates.some((candidate) => existsSync(candidate));
+  const candidates = !clean
+    ? [fromFile]
+    : clean.endsWith('/')
+      ? [join(base, 'index.html')]
+      : [base, `${base}.html`, join(base, 'index.html')];
+  const target = candidates.find((path) => existsSync(path) && statSync(path).isFile());
+  if (!target) return false;
+  const fragment = urlPath.split('#')[1];
+  if (!fragment || !target.endsWith('.html')) return true;
+  if (!anchors.has(target)) {
+    const html = readFileSync(target, 'utf8');
+    anchors.set(target, new Set(Array.from(html.matchAll(/\sid="([^"]+)"/g), (m) => m[1])));
+  }
+  return anchors.get(target).has(decodeURIComponent(fragment));
 }
 
 let files;
@@ -42,7 +54,7 @@ try {
   process.exit(1);
 }
 
-const EXTERNAL = /^(https?:|mailto:|tel:|data:|#)/i;
+const EXTERNAL = /^(https?:|mailto:|tel:|data:)/i;
 const broken = [];
 let checked = 0;
 
@@ -59,6 +71,10 @@ for (const file of files) {
   }
 }
 
+if (files.length === 0 || checked === 0) {
+  console.error('link-check: FAILED — no built HTML or internal links to check.');
+  process.exit(1);
+}
 if (broken.length > 0) {
   console.error(`link-check: FAILED — ${broken.length} broken internal link(s):`);
   for (const link of broken) console.error(`  ✗ ${link}`);

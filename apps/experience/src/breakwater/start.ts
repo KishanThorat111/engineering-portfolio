@@ -703,11 +703,12 @@ async function boot(
         control.disabled = false;
         canvas.style.cursor = reduced.matches ? 'default' : 'grab';
         performance.mark('hero-ready');
-        onSettled(true);
         requestAnimationFrame(() => {
           if (!dead) void stream();
         });
         scroll();
+        // Apply an incoming inspection link after restoring the native scroll pose.
+        onSettled(true);
       }
     }, 1);
     return null;

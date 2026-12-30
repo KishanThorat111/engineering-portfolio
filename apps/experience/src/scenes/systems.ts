@@ -115,7 +115,7 @@ export const ISLANDS: Island[] = [
     tint: PALETTE.structure,
     attackable: false,
     chips: ['ROOMS', 'ATTENDANCE', 'TICKETS', 'EVIDENCE', 'REPORTS', 'MEDIA'],
-    href: '/systems/hospital-operations',
+    href: '/systems/hospital-operations/',
     labelHeight: 2.8,
   },
   {
@@ -132,7 +132,7 @@ export const ISLANDS: Island[] = [
     tint: PALETTE.ember,
     attackable: false,
     chips: ['MENU', 'QR ENTRY', 'BILLING', 'PAYMENTS', 'SUBSCRIPTIONS'],
-    href: '/systems/menu-platform',
+    href: '/systems/menu-platform/',
     labelHeight: 2.8,
   },
   {
@@ -149,7 +149,7 @@ export const ISLANDS: Island[] = [
     tint: PALETTE.record,
     attackable: false,
     chips: ['INSPECTIONS', 'FAULTS', 'SAFETY', 'MULTI-TENANT', 'REPORTING'],
-    href: '/systems/electrical-platform',
+    href: '/systems/electrical-platform/',
     labelHeight: 4.0,
   },
   {

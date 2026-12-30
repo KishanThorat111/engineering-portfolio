@@ -53,7 +53,7 @@ const lessons = (await getCollection('lessons')).sort((a, b) => a.data.order - b
   </PageHero>
 
   <!-- The five pillars, each with one concrete thing behind it. -->
-  <section class="band">
+  <section class="band" id="principles">
     <div class="container">
       <SectionHeader
         index="01"
@@ -109,7 +109,8 @@ const lessons = (await getCollection('lessons')).sort((a, b) => a.data.order - b
       />
       <p class="section-note">
         Four records cover the pre-launch electrical platform. The other two explain query routing
-        in the hospital system and payment confirmation on the offline menu platform.
+        in the hospital system and payment confirmation on the offline menu platform.{' '}
+        <a href="#lessons">Jump to the mistakes and lessons ↓</a>
       </p>
       <div class="decision-list">
         {

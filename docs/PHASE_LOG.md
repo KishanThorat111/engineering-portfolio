@@ -5203,3 +5203,34 @@ approval review blocked publication of the feature history to the public
 source repository pending explicit authorization. No remote CI result,
 physical handset result, audible screen-reader result or release is
 claimed here.
+
+### Work navigation and recorded demonstrations · 30 Dec 2026
+
+After explicit approval to publish the feature branch and use automated
+mobile and accessibility coverage, commit `aa4d586` passed GitHub runs
+52719620242 and 52719620099. Cloudflare served that release as version
+`0ee4d0ab-e234-4207-8604-5a30b6828cd6`. No physical phone or audible
+VoiceOver result is claimed.
+
+On that release both Work model links opened the closed home page. The
+comparison opened the Systems introduction and two decision links stopped
+at the list. The new links open the inspection, a comparison drawn from
+each system's documented limitations, and the individual records. The
+inspection also has a five-layer reading view without JavaScript.
+
+Direct recording links now position the selected sheet at its controls.
+Five archive demonstration URLs previously lost their selection when the
+tour reset to its opening station. They now serve the corresponding
+recording at the original URL. All ten narrative stations remain available.
+The GitHub link stays because the workflow repeats the five scenarios
+against the API, PostgreSQL and Redis and checks the recorded exchanges.
+The copy now distinguishes that verification from public service availability.
+
+The link gate checks fragment IDs, including same-page links. A missing
+fragment and an empty fixture both failed locally. The matching fragment
+passed. The built site passed 634 reference checks across 36 HTML files.
+The local browser walk found 35 pages and 114 distinct internal destinations
+with no errors or unexpected redirects. All 18 external web URLs responded
+with HTTP 200. Work, reading, hero and replay tests passed locally, including
+touch emulation and Back navigation. The new CI checks exercise the Work
+links and archive selections. This entry precedes their remote run.

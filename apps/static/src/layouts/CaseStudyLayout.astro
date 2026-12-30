@@ -351,7 +351,7 @@ const title = `${system.title} — case study`;
             const island = SYSTEM_ISLAND[other.id];
             return (
               <li style={`--hue: ${SYSTEM_HUE[other.id] ?? 'var(--hue-blue)'}`}>
-                <a href={`/systems/${other.id}`}>
+                <a href={`/systems/${other.id}/`}>
                   {island && (
                     <PlateImage
                       id="systems"
